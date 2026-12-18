@@ -1,12 +1,13 @@
 "use client";
 
-import { modules } from "@/content/modules";
 import { moduleStatus, useProgress } from "@/lib/useProgress";
+import { useModules } from "./ModulesProvider";
 
 // Label kecil di kartu modul: "Sudah selesai" atau "Sedang belajar: langkah 3".
 // Status selalu ditulis dengan kata dan ikon, tidak hanya warna.
 export function ModuleStatusBadge({ slug }: { slug: string }) {
   const progress = useProgress();
+  const modules = useModules();
   const mod = modules.find((m) => m.slug === slug);
   if (!mod || !progress.ready) return null;
 

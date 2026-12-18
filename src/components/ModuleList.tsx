@@ -1,9 +1,15 @@
 import Link from "next/link";
-import { modules } from "@/content/modules";
+import { levelNames, type Module } from "@/content/modules";
 import { ModuleStatusBadge } from "./ModuleStatusBadge";
 
 // "Papan menu": daftar semua modul pelatihan.
-export function ModuleList({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+export function ModuleList({
+  modules,
+  headingLevel = 2,
+}: {
+  modules: Module[];
+  headingLevel?: 2 | 3;
+}) {
   const Heading = `h${headingLevel}` as const;
   return (
     <ul className="grid gap-4 sm:grid-cols-2">
@@ -19,7 +25,8 @@ export function ModuleList({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
             <Heading className="text-xl font-bold">{m.title}</Heading>
             <span className="text-muted">{m.summary}</span>
             <span className="text-muted text-sm">
-              {m.steps.length} langkah · sekitar {m.durationMinutes} menit
+              {m.steps.length} langkah · sekitar {m.durationMinutes} menit · tingkat{" "}
+              {levelNames[m.level ?? "dasar"]}
             </span>
             <ModuleStatusBadge slug={m.slug} />
           </Link>

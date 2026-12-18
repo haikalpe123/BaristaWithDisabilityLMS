@@ -12,9 +12,13 @@ const baseItems: Item[] = [
   { href: "/progres", label: "Progres Saya", shortLabel: "Progres", icon: "☕" },
 ];
 
-function useItems(): Item[] {
+function useItems({ withAdmin = false } = {}): Item[] {
   const { configured, loading, profile } = useAuth();
   if (!configured) return baseItems;
+  const adminItem: Item[] =
+    withAdmin && profile?.role === "admin"
+      ? [{ href: "/admin", label: "Dapur Admin", shortLabel: "Admin", icon: "🧑‍🍳" }]
+      : [];
   const accountLabel = loading ? "Akun" : profile ? "Akun Saya" : "Masuk";
   return [
     ...baseItems,
@@ -24,6 +28,7 @@ function useItems(): Item[] {
       shortLabel: profile || loading ? "Akun" : "Masuk",
       icon: "👤",
     },
+    ...adminItem,
   ];
 }
 
@@ -47,7 +52,8 @@ function TopNavWithPath() {
 }
 
 function TopNavList({ pathname }: { pathname: string | null }) {
-  const items = useItems();
+  // Di layar lebar ada tempat untuk menu Dapur Admin. Di ponsel, tautannya ada di halaman Akun.
+  const items = useItems({ withAdmin: true });
   return (
     <nav aria-label="Menu utama" className="hidden md:block">
       <ul className="flex flex-wrap items-center gap-1">

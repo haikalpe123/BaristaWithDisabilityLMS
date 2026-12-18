@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { ModuleList } from "@/components/ModuleList";
+import { getPublishedModules } from "@/lib/modules";
 
 export const metadata: Metadata = { title: "Modul · SeduhSetara" };
 
-export default function ModulesPage() {
+export default async function ModulesPage() {
+  const modules = await getPublishedModules();
   return (
     <div className="flex flex-col gap-6">
       <header>
@@ -14,7 +16,7 @@ export default function ModulesPage() {
           Semua materi terbuka untuk siapa saja. Pilih satu, lalu ikuti langkahnya pelan-pelan.
         </p>
       </header>
-      <ModuleList />
+      <ModuleList modules={modules} />
     </div>
   );
 }

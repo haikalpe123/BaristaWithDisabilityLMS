@@ -401,13 +401,20 @@ Analitik harus menghormati privasi (tanpa pelacak pihak ketiga; cukup hitungan a
 | **v0.1** (sudah) | Fondasi | Materi statis, satu langkah per layar, bacakan, kontras tinggi, ukuran huruf, progres di perangkat |
 | **v0.2** (sudah) | Navigasi + Login | NAV-1…8, AUTH-1…11, profil, gabung progres perangkat ke akun |
 | **v0.3** (sudah) | Progres | PRG-1…5, halaman Progres Saya, kartu stempel, "Lanjutkan" |
-| **v0.4** | Dapur Admin | ADM-1…13, modul pindah ke database + seed, Storage gambar, revalidasi |
+| **v0.4** (sudah) | Dapur Admin | ADM-1…13, modul pindah ke database + seed, Storage gambar, revalidasi |
 | **v0.5** | Pelengkap | Kuis bergambar, sertifikat, ekspor CSV, ubah peran, peran trainer terpisah |
 | **v1.0** | Siap dipakai luas | PWA offline, video BISINDO lengkap untuk modul inti, uji pengguna, audit aksesibilitas |
 
 **Catatan v0.2:** login memakai sesi di browser (supabase-js). Pengecekan sesi di server (AUTH-11, lewat cookie dan `proxy.ts`) dibuat bersama Dapur Admin di v0.4, karena halaman yang perlu dilindungi baru ada di tahap itu. Menu "Dapur Admin" juga baru muncul di v0.4.
 
 **Catatan v0.3:** selain PRG-1…5 dan LRN-6, tahap ini juga menyelesaikan A11Y-SET-1…3 (suara pelan, kurangi gerakan, dan pengaturan ikut tersimpan di akun). Kartu stempel tampil untuk peserta yang masuk; jika situs tidak memakai login, tampil untuk semua orang. "Lanjutkan" menawarkan pilihan (lanjut atau mulai dari awal) saat modul dibuka biasa, dan langsung melompat jika dibuka lewat tombol Lanjutkan.
+
+**Catatan v0.4:**
+- Sesi login kini disimpan di cookie (`@supabase/ssr`), sehingga server bisa memeriksa admin. `src/proxy.ts` memperbarui sesi dan mengarahkan ke `/masuk` untuk semua halaman `/admin`; setiap halaman admin memeriksa peran admin di server, dan RLS di database menjadi lapis kedua (AUTH-11 selesai).
+- Modul disimpan lewat fungsi database `save_module` agar modul dan langkahnya tersimpan bersamaan (semua atau tidak sama sekali).
+- ADM-8: draf disimpan dengan tombol **Simpan draf**, bukan otomatis. Sebagai gantinya, ada tanda "perubahan belum disimpan" dan peringatan saat menutup halaman.
+- ADM-11: modul bawaan dimasukkan ke database dengan tombol **Impor modul bawaan** di Dapur Admin. Selama database belum berisi modul terbit, website memakai modul dari file.
+- ADM-12 dan ADM-13 selesai; ADM-14 dan ADM-15 tetap di v0.5. Email peserta tidak ditampilkan di Dapur Admin (cukup nama), sesuai prinsip data minimal.
 
 Setiap tahap selesai jika: fitur P0 tahap itu berjalan, lint dan build lolos, uji keyboard + pembaca layar + kontras tinggi lulus, dan README/peta jalan diperbarui.
 

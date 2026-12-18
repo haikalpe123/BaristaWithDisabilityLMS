@@ -13,7 +13,11 @@ import { CoffeeCup } from "./CoffeeCup";
 const noSubscribe = () => () => {};
 
 // Menampilkan satu langkah per layar, dengan tombol besar dan fitur "Dengarkan".
-export function StepViewer({ module }: { module: Module }) {
+/**
+ * `preview`: dipakai di Dapur Admin untuk pratinjau. Progres tidak dicatat,
+ * dan tidak ada stempel atau ajakan daftar.
+ */
+export function StepViewer({ module, preview = false }: { module: Module; preview?: boolean }) {
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
   /** `true` jika baru saja mendapat stempel (pertama kali selesai). */
@@ -32,11 +36,12 @@ export function StepViewer({ module }: { module: Module }) {
   const step = module.steps[index];
   const isLast = index === module.steps.length - 1;
   const total = module.steps.length;
-  const showStamps = !configured || Boolean(profile);
+  const showStamps = !preview && (!configured || Boolean(profile));
 
   // Langkah terakhir yang pernah dibuka, untuk tawaran "Lanjutkan".
   const saved = progress.steps[module.slug];
   const canResume =
+    !preview &&
     !resumeDismissed &&
     index === 0 &&
     !(module.slug in progress.completed) &&
@@ -46,12 +51,12 @@ export function StepViewer({ module }: { module: Module }) {
 
   function goTo(i: number) {
     setIndex(i);
-    markStepSeen(module.slug, i);
+    if (!preview) markStepSeen(module.slug, i);
   }
 
   // Jika dibuka lewat tombol "Lanjutkan" (alamat berakhiran #lanjut), langsung ke langkah terakhir.
   useEffect(() => {
-    if (window.location.hash !== "#lanjut") return;
+    if (preview || window.location.hash !== "#lanjut") return;
     history.replaceState(null, "", window.location.pathname);
     const p = getProgress();
     const last = p.steps[module.slug]?.step ?? 0;
@@ -59,7 +64,7 @@ export function StepViewer({ module }: { module: Module }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- alamat halaman hanya ada di browser
       setIndex(last);
     }
-  }, [module.slug, total]);
+  }, [module.slug, total, preview]);
 
   // Hentikan suara saat pengguna meninggalkan halaman.
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
@@ -85,7 +90,7 @@ export function StepViewer({ module }: { module: Module }) {
   }
 
   function finish() {
-    setNewStamp(markCompleted(module.slug));
+    if (!preview) setNewStamp(markCompleted(module.slug));
     setFinished(true);
   }
 
@@ -118,7 +123,7 @@ export function StepViewer({ module }: { module: Module }) {
             <p className="text-lg">Kamu mengulang materi ini. Latihan membuatmu makin mahir!</p>
           ))}
 
-        {configured && !loading && !profile && (
+        {!preview && configured && !loading && !profile && (
           <div className="rounded-xl bg-tip border-2 border-border p-4 flex flex-col items-center gap-3">
             <p className="text-lg">
               Progres disimpan di perangkat ini. Daftar gratis untuk mengumpulkan stempel dan
@@ -182,9 +187,19 @@ export function StepViewer({ module }: { module: Module }) {
       </div>
 
       <div className="rounded-2xl border-2 border-border bg-surface p-6 flex flex-col gap-4">
-        <div className="text-8xl text-center" role="img" aria-label={step.imageAlt}>
-          {step.emoji}
-        </div>
+        {step.imageUrl ? (
+          // Foto dari Dapur Admin (alamat dari Supabase Storage); ukurannya bebas, jadi pakai <img> biasa.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={step.imageUrl}
+            alt={step.imageAlt}
+            className="mx-auto max-h-80 w-full rounded-xl object-contain"
+          />
+        ) : (
+          <div className="text-8xl text-center" role="img" aria-label={step.imageAlt}>
+            {step.emoji}
+          </div>
+        )}
         <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
           {step.title}
         </h2>

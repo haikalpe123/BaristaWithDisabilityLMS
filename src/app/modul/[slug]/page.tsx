@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getModule, modules } from "@/content/modules";
+import { getPublishedModule, getPublishedModules } from "@/lib/modules";
 import { StepViewer } from "@/components/StepViewer";
 
 // Semua halaman modul dibuat saat build, sehingga terbuka cepat walau sinyal lemah.
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const modules = await getPublishedModules();
   return modules.map((m) => ({ slug: m.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/modul/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const mod = getModule(slug);
+  const mod = await getPublishedModule(slug);
   return { title: mod ? `${mod.title} · SeduhSetara` : "Materi tidak ditemukan" };
 }
 
@@ -26,7 +27,7 @@ export default function ModulePage({ params }: PageProps<"/modul/[slug]">) {
 
 async function ModuleContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const mod = getModule(slug);
+  const mod = await getPublishedModule(slug);
   if (!mod) notFound();
 
   return (

@@ -1,4 +1,4 @@
--- Struktur database SeduhSetara (v0.3: login, progres, dan pengaturan tampilan).
+-- Struktur database SeduhSetara (v0.4: login, progres, pengaturan tampilan, dan modul).
 -- Cara pakai: buka dashboard Supabase > SQL Editor > tempel isi file ini > Run.
 -- File ini aman dijalankan ulang.
 
@@ -115,6 +115,162 @@ create policy "Catat langkah sendiri" on public.step_progress
   for insert with check ((select auth.uid()) = user_id);
 create policy "Ubah langkah sendiri" on public.step_progress
   for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- =====================================================================
+-- MODUL (v0.4): materi pelatihan yang ditulis admin lewat Dapur Admin.
+-- Materi berlisensi CC BY-SA 4.0.
+-- =====================================================================
+
+create table if not exists public.modules (
+  id uuid primary key default gen_random_uuid(),
+  -- Alamat halaman: huruf kecil, angka, dan tanda hubung. Tidak bisa diubah setelah terbit.
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title text not null check (length(trim(title)) > 0),
+  summary text not null default '',
+  emoji text not null default '☕',
+  cover_image_url text,
+  duration_minutes integer not null default 10 check (duration_minutes between 1 and 240),
+  level text not null default 'dasar' check (level in ('dasar', 'menengah', 'lanjut')),
+  sort_order integer not null default 0,
+  status text not null default 'draf' check (status in ('draf', 'terbit', 'arsip')),
+  license_accepted boolean not null default false,
+  created_by uuid references auth.users (id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  published_at timestamptz,
+  -- Modul hanya boleh terbit jika lisensi CC BY-SA 4.0 sudah disetujui.
+  check (status <> 'terbit' or license_accepted)
+);
+
+create table if not exists public.module_steps (
+  id uuid primary key default gen_random_uuid(),
+  module_id uuid not null references public.modules (id) on delete cascade,
+  position integer not null check (position >= 0),
+  title text not null check (length(trim(title)) > 0),
+  text text not null check (length(trim(text)) > 0),
+  emoji text not null default '☕',
+  image_url text,
+  -- Penjelasan gambar untuk pembaca layar: WAJIB diisi.
+  image_alt text not null check (length(trim(image_alt)) > 0),
+  tip text,
+  video_bisindo_url text,
+  unique (module_id, position)
+);
+
+create index if not exists module_steps_module_id_idx on public.module_steps (module_id);
+
+alter table public.modules enable row level security;
+alter table public.module_steps enable row level security;
+
+drop policy if exists "Semua orang lihat modul terbit" on public.modules;
+drop policy if exists "Admin kelola modul" on public.modules;
+drop policy if exists "Semua orang lihat langkah modul terbit" on public.module_steps;
+drop policy if exists "Admin kelola langkah" on public.module_steps;
+
+create policy "Semua orang lihat modul terbit" on public.modules
+  for select using (status = 'terbit' or (select public.is_admin()));
+create policy "Admin kelola modul" on public.modules
+  for all using ((select public.is_admin())) with check ((select public.is_admin()));
+
+create policy "Semua orang lihat langkah modul terbit" on public.module_steps
+  for select using (
+    exists (
+      select 1 from public.modules m
+      where m.id = module_id and (m.status = 'terbit' or (select public.is_admin()))
+    )
+  );
+create policy "Admin kelola langkah" on public.module_steps
+  for all using ((select public.is_admin())) with check ((select public.is_admin()));
+
+-- Menyimpan modul beserta semua langkahnya sekaligus (semua berhasil, atau tidak sama sekali).
+-- Dipanggil dari Dapur Admin. `security invoker`: aturan RLS di atas tetap berlaku.
+create or replace function public.save_module(payload jsonb)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_module_id uuid := nullif(payload ->> 'id', '')::uuid;
+  old_slug text;
+  old_published timestamptz;
+begin
+  if not public.is_admin() then
+    raise exception 'Hanya admin yang boleh menyimpan modul.';
+  end if;
+
+  if v_module_id is null then
+    insert into public.modules (slug, title, summary, emoji, cover_image_url, duration_minutes, level, sort_order, created_by)
+    values (
+      payload ->> 'slug',
+      payload ->> 'title',
+      coalesce(payload ->> 'summary', ''),
+      coalesce(nullif(payload ->> 'emoji', ''), '☕'),
+      nullif(payload ->> 'coverImageUrl', ''),
+      coalesce((payload ->> 'durationMinutes')::integer, 10),
+      coalesce(payload ->> 'level', 'dasar'),
+      coalesce((payload ->> 'sortOrder')::integer, (select coalesce(max(sort_order), 0) + 1 from public.modules)),
+      (select auth.uid())
+    )
+    returning id into v_module_id;
+  else
+    select slug, published_at into old_slug, old_published from public.modules where id = v_module_id;
+    if not found then
+      raise exception 'Modul tidak ditemukan.';
+    end if;
+    -- Alamat modul yang sudah pernah terbit tidak boleh diganti, agar progres peserta tidak hilang.
+    if old_published is not null and old_slug <> payload ->> 'slug' then
+      raise exception 'Alamat (slug) modul yang sudah terbit tidak bisa diganti.';
+    end if;
+    update public.modules set
+      slug = payload ->> 'slug',
+      title = payload ->> 'title',
+      summary = coalesce(payload ->> 'summary', ''),
+      emoji = coalesce(nullif(payload ->> 'emoji', ''), '☕'),
+      cover_image_url = nullif(payload ->> 'coverImageUrl', ''),
+      duration_minutes = coalesce((payload ->> 'durationMinutes')::integer, 10),
+      level = coalesce(payload ->> 'level', 'dasar'),
+      sort_order = coalesce((payload ->> 'sortOrder')::integer, sort_order),
+      updated_at = now()
+    where id = v_module_id;
+  end if;
+
+  delete from public.module_steps where module_steps.module_id = v_module_id;
+  insert into public.module_steps (module_id, position, title, text, emoji, image_url, image_alt, tip, video_bisindo_url)
+  select
+    v_module_id,
+    (step.ordinality - 1)::integer,
+    step.value ->> 'title',
+    step.value ->> 'text',
+    coalesce(nullif(step.value ->> 'emoji', ''), '☕'),
+    nullif(step.value ->> 'imageUrl', ''),
+    step.value ->> 'imageAlt',
+    nullif(step.value ->> 'tip', ''),
+    nullif(step.value ->> 'videoBisindoUrl', '')
+  from jsonb_array_elements(coalesce(payload -> 'steps', '[]'::jsonb)) with ordinality as step;
+
+  return v_module_id;
+end;
+$$;
+
+-- Tempat menyimpan gambar modul. Semua orang bisa melihat, hanya admin yang bisa mengunggah.
+insert into storage.buckets (id, name, public)
+values ('modul', 'modul', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Admin unggah gambar modul" on storage.objects;
+drop policy if exists "Admin ubah gambar modul" on storage.objects;
+drop policy if exists "Admin hapus gambar modul" on storage.objects;
+
+create policy "Admin unggah gambar modul" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'modul' and (select public.is_admin()));
+create policy "Admin ubah gambar modul" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'modul' and (select public.is_admin()));
+create policy "Admin hapus gambar modul" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'modul' and (select public.is_admin()));
 
 -- Menjadikan seseorang admin (jalankan manual, ganti emailnya):
 -- update public.profiles set role = 'admin'

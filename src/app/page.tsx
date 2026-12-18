@@ -2,9 +2,11 @@ import Link from "next/link";
 import { ContinueCard } from "@/components/ContinueCard";
 import { Greeting } from "@/components/Greeting";
 import { ModuleList } from "@/components/ModuleList";
+import { getPublishedModules } from "@/lib/modules";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
 
-export default function Home() {
+export default async function Home() {
+  const modules = await getPublishedModules();
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-4">
@@ -31,7 +33,7 @@ export default function Home() {
         <h2 id="judul-materi" className="text-2xl font-bold mb-4">
           Materi pelatihan
         </h2>
-        <ModuleList headingLevel={3} />
+        <ModuleList modules={modules} headingLevel={3} />
       </section>
     </div>
   );

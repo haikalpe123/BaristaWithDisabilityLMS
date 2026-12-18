@@ -40,7 +40,8 @@ Lalu buka <http://localhost:3000> di browser.
 
 ### Menambah atau memperbaiki materi
 
-Semua materi ada di satu file: [`src/content/modules.ts`](src/content/modules.ts). Petunjuknya tertulis di bagian atas file itu. Kamu tidak perlu paham pemrograman untuk menulis materi baru.
+- **Lewat website (disarankan):** admin menulis modul di **Dapur Admin** (`/admin`). Ada pemeriksa ramah-baca, pratinjau, dan tombol terbitkan.
+- **Lewat GitHub:** materi bawaan ada di [`src/content/modules.ts`](src/content/modules.ts). Petunjuknya tertulis di bagian atas file itu. Kamu tidak perlu paham pemrograman untuk menulis materi baru.
 
 ### Menyambungkan Supabase (untuk fitur masuk/daftar)
 
@@ -55,7 +56,8 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
    <p>Ketik kode ini di aplikasi: <strong>{{ .Token }}</strong></p>
    ```
    Lakukan hal yang sama untuk templat **Confirm signup**.
-5. Untuk menjadikan seseorang admin, jalankan perintah `update` yang ada di bagian bawah `schema.sql` (ganti emailnya).
+5. Untuk menjadikan seseorang admin: daftar dulu lewat website, lalu jalankan perintah `update` yang ada di bagian bawah `schema.sql` (ganti emailnya).
+6. Masuk dengan akun admin, buka **Dapur Admin** (`/admin`), lalu tekan **Impor modul bawaan**. Sejak itu modul dikelola lewat website: tambah, ubah, unggah foto, terbitkan, atau arsipkan.
 
 > Paket email bawaan Supabase hanya mengirim beberapa email per jam. Untuk dipakai banyak peserta, sambungkan SMTP sendiri di **Authentication › Emails › SMTP Settings**.
 
@@ -66,7 +68,7 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 - [x] Progres peserta tersimpan di akun dan digabung dengan progres di perangkat
 - [x] Halaman progres kreatif: cangkir yang terisi, kartu stempel, tombol "Lanjutkan"
 - [x] Pengaturan suara pelan dan kurangi gerakan, ikut tersimpan di akun
-- [ ] Dapur Admin: tambah dan ubah modul, lihat progres peserta
+- [x] Dapur Admin: tambah dan ubah modul, unggah foto, lihat progres peserta
 - [ ] Kuis bergambar
 - [ ] Video BISINDO untuk setiap langkah
 - [ ] Bisa dipakai offline (PWA)
