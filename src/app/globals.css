@@ -11,6 +11,9 @@
   --border: #d9c7b8;
   --focus: #1d4ed8;
   --tip-bg: #fff4d6;
+  --success: #1f6b3a;
+  --danger: #a3141c;
+  --danger-bg: #fde8e8;
 }
 
 /* Mode kontras tinggi: hitam-putih-kuning untuk pengguna low vision. */
@@ -24,6 +27,9 @@ html[data-contrast="high"] {
   --border: #ffffff;
   --focus: #ffe600;
   --tip-bg: #1a1a1a;
+  --success: #7dff9c;
+  --danger: #ff9b9b;
+  --danger-bg: #000000;
 }
 
 /* Ukuran huruf yang bisa diatur pengguna. */
@@ -43,6 +49,9 @@ html[data-text="sangat-besar"] {
   --color-primary-foreground: var(--primary-foreground);
   --color-border: var(--border);
   --color-tip: var(--tip-bg);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
   --font-sans: var(--font-atkinson);
 }
 
@@ -56,6 +65,38 @@ body {
 :focus-visible {
   outline: 4px solid var(--focus);
   outline-offset: 3px;
+}
+
+/* Bilah progres: cokelat kopi yang mengisi wadah krem. */
+progress.progress-cup {
+  appearance: none;
+  border: 2px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--background);
+  overflow: hidden;
+}
+progress.progress-cup::-webkit-progress-bar {
+  background: var(--background);
+}
+progress.progress-cup::-webkit-progress-value {
+  background: var(--primary);
+}
+progress.progress-cup::-moz-progress-bar {
+  background: var(--primary);
+}
+
+/* Ruang untuk menu bawah di ponsel, agar isi halaman dan elemen yang difokus
+   tidak tertutup menu (WCAG 2.4.11). */
+@media (max-width: 47.999rem) {
+  html {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  body {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  .bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

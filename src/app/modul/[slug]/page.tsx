@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getModule, modules } from "@/content/modules";
@@ -30,6 +31,17 @@ async function ModuleContent({ params }: { params: Promise<{ slug: string }> }) 
 
   return (
     <article className="flex flex-col gap-6">
+      <nav aria-label="Remah roti">
+        <ol className="flex flex-wrap items-center gap-2 text-lg">
+          <li>
+            <Link href="/modul" className="font-bold text-primary underline">
+              Modul
+            </Link>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li aria-current="page">{mod.title}</li>
+        </ol>
+      </nav>
       <header>
         <h1 className="text-3xl font-bold">
           <span aria-hidden="true">{mod.emoji} </span>
