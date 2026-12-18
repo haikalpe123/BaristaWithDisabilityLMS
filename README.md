@@ -1,0 +1,66 @@
+# ☕ SeduhSetara
+
+**An open-source, accessibility-first learning platform for baristas with disabilities.**
+
+SeduhSetara (Indonesian: *"brew equally"*) helps cafés and companies that employ people with disabilities train their baristas. Lessons are split into small, one-action steps with large buttons, simple language, read-aloud audio, high-contrast mode, adjustable text size and support for sign-language (BISINDO) videos.
+
+> 🇮🇩 Bahasa Indonesia di bawah.
+
+## Features (MVP)
+
+- One step per screen, with a big image, short sentences and safety tips
+- **Read aloud** button (browser text-to-speech, Indonesian voice)
+- **High-contrast mode** and **three text sizes**, remembered on the device
+- Keyboard and screen-reader friendly (skip link, focus management, ARIA labels)
+- [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) font for low-vision readers
+- Slot for **BISINDO** (Indonesian Sign Language) video per step
+- Progress saved on the device; database progress via Supabase is next
+
+## Tech stack
+
+[Next.js](https://nextjs.org) · [Tailwind CSS](https://tailwindcss.com) · [Supabase](https://supabase.com) · deploy on [Vercel](https://vercel.com)
+
+---
+
+## 🇮🇩 Tentang proyek
+
+SeduhSetara adalah platform belajar (LMS) open source untuk **barista dengan disabilitas**. Tujuannya agar perusahaan dan kafe yang mempekerjakan teman-teman disabilitas punya alat pelatihan yang setara dan mudah dipakai.
+
+### Menjalankan di komputer sendiri
+
+Yang dibutuhkan: [Node.js](https://nodejs.org) versi LTS.
+
+```bash
+npm install
+npm run dev
+```
+
+Lalu buka <http://localhost:3000> di browser.
+
+### Menambah atau memperbaiki materi
+
+Semua materi ada di satu file: [`src/content/modules.ts`](src/content/modules.ts). Petunjuknya tertulis di bagian atas file itu. Kamu tidak perlu paham pemrograman untuk menulis materi baru.
+
+### Menyambungkan Supabase (opsional untuk sekarang)
+
+1. Buat proyek gratis di [supabase.com](https://supabase.com).
+2. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan *publishable key* dari dashboard Supabase.
+3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase.
+
+### Peta jalan
+
+- [ ] Login peserta, trainer, dan admin perusahaan (Supabase Auth)
+- [ ] Progres peserta tersimpan di database dan bisa dilihat trainer
+- [ ] Kuis bergambar
+- [ ] Video BISINDO untuk setiap langkah
+- [ ] Bisa dipakai offline (PWA)
+- [ ] Sertifikat penyelesaian
+
+## Berkontribusi
+
+Semua bantuan diterima: kode, materi, video BISINDO, foto, terjemahan, atau masukan dari barista dan trainer. Baca [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Lisensi
+
+- Kode: [Apache License 2.0](LICENSE)
+- Materi pelatihan (`src/content/`): [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.id)
