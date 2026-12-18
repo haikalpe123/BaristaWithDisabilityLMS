@@ -41,16 +41,30 @@ Lalu buka <http://localhost:3000> di browser.
 
 Semua materi ada di satu file: [`src/content/modules.ts`](src/content/modules.ts). Petunjuknya tertulis di bagian atas file itu. Kamu tidak perlu paham pemrograman untuk menulis materi baru.
 
-### Menyambungkan Supabase (opsional untuk sekarang)
+### Menyambungkan Supabase (untuk fitur masuk/daftar)
+
+Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersimpan di perangkat. Tombol **Masuk** baru muncul setelah langkah ini.
 
 1. Buat proyek gratis di [supabase.com](https://supabase.com).
 2. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan *publishable key* dari dashboard Supabase.
 3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase.
+4. Agar email berisi **kode angka** (bukan tautan), buka **Authentication › Emails › Magic Link** dan pastikan isinya memuat `{{ .Token }}`. Contoh:
+   ```html
+   <h2>Kode masuk SeduhSetara</h2>
+   <p>Ketik kode ini di aplikasi: <strong>{{ .Token }}</strong></p>
+   ```
+   Lakukan hal yang sama untuk templat **Confirm signup**.
+5. Untuk menjadikan seseorang admin, jalankan perintah `update` yang ada di bagian bawah `schema.sql` (ganti emailnya).
+
+> Paket email bawaan Supabase hanya mengirim beberapa email per jam. Untuk dipakai banyak peserta, sambungkan SMTP sendiri di **Authentication › Emails › SMTP Settings**.
 
 ### Peta jalan
 
-- [ ] Login peserta, trainer, dan admin perusahaan (Supabase Auth)
-- [ ] Progres peserta tersimpan di database dan bisa dilihat trainer
+- [x] Navigasi bar (atas di layar lebar, bawah di ponsel)
+- [x] Masuk/daftar dengan kode dari email, tanpa kata sandi (Supabase Auth)
+- [x] Progres peserta tersimpan di akun dan digabung dengan progres di perangkat
+- [ ] Halaman progres kreatif: cangkir, kartu stempel, "lanjutkan"
+- [ ] Dapur Admin: tambah dan ubah modul, lihat progres peserta
 - [ ] Kuis bergambar
 - [ ] Video BISINDO untuk setiap langkah
 - [ ] Bisa dipakai offline (PWA)

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Module } from "@/content/modules";
 import { markCompleted } from "@/lib/progress";
+import { btnPrimary } from "@/lib/styles";
+import { useAuth } from "./AuthProvider";
 
 const noSubscribe = () => () => {};
 
@@ -11,6 +13,7 @@ const noSubscribe = () => () => {};
 export function StepViewer({ module }: { module: Module }) {
   const [index, setIndex] = useState(0);
   const [finished, setFinished] = useState(false);
+  const { configured, loading, profile } = useAuth();
   const canSpeak = useSyncExternalStore(
     noSubscribe,
     () => "speechSynthesis" in window,
@@ -64,6 +67,16 @@ export function StepViewer({ module }: { module: Module }) {
           Hebat! Materi selesai.
         </h2>
         <p className="text-lg">Kamu sudah menyelesaikan semua langkah. Ulangi kapan saja untuk latihan.</p>
+        {configured && !loading && !profile && (
+          <div className="rounded-xl bg-tip border-2 border-border p-4 flex flex-col items-center gap-3">
+            <p className="text-lg">
+              Progres disimpan di perangkat ini. Daftar gratis agar tersimpan aman walau ganti HP?
+            </p>
+            <Link href="/daftar" className={btnPrimary}>
+              Daftar gratis
+            </Link>
+          </div>
+        )}
         <div className="flex flex-wrap justify-center gap-3">
           <button
             type="button"
@@ -75,7 +88,7 @@ export function StepViewer({ module }: { module: Module }) {
           >
             Ulangi materi
           </button>
-          <Link href="/" className={`${bigButton} border-primary bg-primary text-primary-foreground`}>
+          <Link href="/modul" className={`${bigButton} border-primary bg-primary text-primary-foreground`}>
             Kembali ke daftar materi
           </Link>
         </div>

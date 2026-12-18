@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Atkinson_Hyperlegible } from "next/font/google";
 import Link from "next/link";
-import { AccessibilitySettings } from "@/components/AccessibilitySettings";
+import { Suspense } from "react";
+import { AuthProvider } from "@/components/AuthProvider";
+import { DisplayMenu } from "@/components/DisplayMenu";
+import { BottomNav, TopNav } from "@/components/MainNav";
 import "./globals.css";
 
 // Atkinson Hyperlegible: huruf yang dirancang agar mudah dibaca oleh pengguna low vision.
@@ -34,22 +37,31 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Lewati ke konten utama
         </a>
-        <header className="border-b-2 border-border bg-surface">
-          <div className="mx-auto max-w-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <Link href="/" className="text-2xl font-bold text-primary no-underline">
-              <span aria-hidden="true">☕ </span>SeduhSetara
-            </Link>
-            <AccessibilitySettings />
-          </div>
-        </header>
-        <main id="konten" className="flex-1 mx-auto w-full max-w-3xl px-4 py-6">
-          {children}
-        </main>
-        <footer className="border-t-2 border-border text-muted text-sm">
-          <div className="mx-auto max-w-3xl px-4 py-4">
-            SeduhSetara adalah proyek open source untuk pelatihan barista inklusif.
-          </div>
-        </footer>
+        <AuthProvider>
+          <header className="border-b-2 border-border bg-surface">
+            <div className="mx-auto max-w-5xl px-4 py-3 flex flex-wrap items-center gap-3">
+              <Link href="/" className="mr-auto text-2xl font-bold text-primary no-underline">
+                <span aria-hidden="true">☕ </span>SeduhSetara
+              </Link>
+              {/* Suspense: alamat halaman (untuk menandai menu aktif) kadang baru diketahui saat dibuka. */}
+              <Suspense fallback={<TopNav withActive={false} />}>
+                <TopNav />
+              </Suspense>
+              <DisplayMenu />
+            </div>
+          </header>
+          <main id="konten" className="flex-1 mx-auto w-full max-w-3xl px-4 py-6">
+            {children}
+          </main>
+          <footer className="border-t-2 border-border text-muted text-sm">
+            <div className="mx-auto max-w-3xl px-4 py-4">
+              SeduhSetara adalah proyek open source untuk pelatihan barista inklusif.
+            </div>
+          </footer>
+          <Suspense fallback={<BottomNav withActive={false} />}>
+            <BottomNav />
+          </Suspense>
+        </AuthProvider>
       </body>
     </html>
   );
