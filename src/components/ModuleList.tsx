@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { modules } from "@/content/modules";
-import { CompletedBadge } from "./CompletedBadge";
+import { ModuleStatusBadge } from "./ModuleStatusBadge";
 
 // "Papan menu": daftar semua modul pelatihan.
 export function ModuleList({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
@@ -21,7 +21,7 @@ export function ModuleList({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
             <span className="text-muted text-sm">
               {m.steps.length} langkah · sekitar {m.durationMinutes} menit
             </span>
-            <CompletedBadge slug={m.slug} />
+            <ModuleStatusBadge slug={m.slug} />
           </Link>
         </li>
       ))}

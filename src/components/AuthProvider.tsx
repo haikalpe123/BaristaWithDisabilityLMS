@@ -9,6 +9,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import {
+  applyDisplaySettings,
+  getDisplaySettings,
+  subscribe as subscribeDisplay,
+} from "@/lib/displaySettings";
 import { clearLocalProgress, syncProgress } from "@/lib/progress";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -34,13 +39,25 @@ type AuthState = {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+async function saveDisplaySettings(userId: string) {
+  await getSupabase()
+    ?.from("profiles")
+    .update({ display_settings: getDisplaySettings() })
+    .eq("id", userId);
+}
+
 async function loadProfile(session: Session): Promise<Profile> {
   const supabase = getSupabase()!;
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, role")
+    .select("full_name, role, display_settings")
     .eq("id", session.user.id)
     .maybeSingle();
+  // Pengaturan tampilan ikut pindah ke perangkat ini.
+  // Jika akun belum punya pengaturan, simpan pengaturan dari perangkat ini.
+  const saved = data?.display_settings;
+  if (saved && Object.keys(saved).length > 0) applyDisplaySettings(saved);
+  else if (data) void saveDisplaySettings(session.user.id);
   return {
     id: session.user.id,
     email: session.user.email ?? "",
@@ -77,6 +94,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Simpan pengaturan tampilan ke akun setiap kali berubah (ditunda sebentar,
+  // agar beberapa klik berturut-turut cukup disimpan sekali).
+  const userId = profile?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeDisplay(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void saveDisplaySettings(userId), 800);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [userId]);
 
   const updateName = useCallback(
     async (name: string) => {

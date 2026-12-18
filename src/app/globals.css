@@ -85,6 +85,51 @@ progress.progress-cup::-moz-progress-bar {
   background: var(--primary);
 }
 
+/* Cangkir progres: kopi naik pelan, uap mengepul saat penuh. */
+.cup-liquid {
+  transition: y 0.8s ease-out, height 0.8s ease-out;
+}
+.cup-steam path {
+  animation: uap-naik 2.4s ease-in-out infinite;
+}
+.cup-steam path:nth-child(2) {
+  animation-delay: 0.4s;
+}
+.cup-steam path:nth-child(3) {
+  animation-delay: 0.8s;
+}
+@keyframes uap-naik {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Stempel: sedikit miring, seperti dicap tangan. */
+.stamp-on {
+  transform: rotate(-8deg);
+}
+.stamp-new {
+  animation: stempel-dicap 0.5s ease-out;
+}
+@keyframes stempel-dicap {
+  0% {
+    transform: rotate(-8deg) scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: rotate(-8deg) scale(1);
+    opacity: 1;
+  }
+}
+
 /* Ruang untuk menu bawah di ponsel, agar isi halaman dan elemen yang difokus
    tidak tertutup menu (WCAG 2.4.11). */
 @media (max-width: 47.999rem) {
@@ -99,9 +144,14 @@ progress.progress-cup::-moz-progress-bar {
   }
 }
 
+/* Matikan animasi jika pengguna memintanya (pengaturan sistem atau tombol "Kurangi gerakan"). */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
     animation: none !important;
   }
+}
+html[data-motion="reduce"] * {
+  transition: none !important;
+  animation: none !important;
 }
