@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContinueCard } from "@/components/ContinueCard";
 import { Greeting } from "@/components/Greeting";
 import { ModuleList } from "@/components/ModuleList";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
@@ -23,6 +24,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <ContinueCard />
 
       <section aria-labelledby="judul-materi">
         <h2 id="judul-materi" className="text-2xl font-bold mb-4">

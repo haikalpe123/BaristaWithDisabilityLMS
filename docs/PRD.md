@@ -340,7 +340,8 @@ module_steps        id, module_id, position, title, text, emoji, image_url,
 
 module_progress     user_id, module_slug, completed_at          (sudah ada)
 
-step_progress       user_id, module_id, step_position, seen_at  (baru: untuk "lanjutkan")
+step_progress       user_id, module_slug, last_step, updated_at  (untuk "lanjutkan"; v0.4 bisa
+                    beralih ke module_id saat modul pindah ke database)
 ```
 
 Gambar modul disimpan di **Supabase Storage** (bucket `modul`, publik untuk dibaca, hanya admin yang bisa mengunggah).
@@ -399,12 +400,14 @@ Analitik harus menghormati privasi (tanpa pelacak pihak ketiga; cukup hitungan a
 |---|---|---|
 | **v0.1** (sudah) | Fondasi | Materi statis, satu langkah per layar, bacakan, kontras tinggi, ukuran huruf, progres di perangkat |
 | **v0.2** (sudah) | Navigasi + Login | NAV-1…8, AUTH-1…11, profil, gabung progres perangkat ke akun |
-| **v0.3** | Progres | PRG-1…5, halaman Progres Saya, kartu stempel, "Lanjutkan" |
+| **v0.3** (sudah) | Progres | PRG-1…5, halaman Progres Saya, kartu stempel, "Lanjutkan" |
 | **v0.4** | Dapur Admin | ADM-1…13, modul pindah ke database + seed, Storage gambar, revalidasi |
 | **v0.5** | Pelengkap | Kuis bergambar, sertifikat, ekspor CSV, ubah peran, peran trainer terpisah |
 | **v1.0** | Siap dipakai luas | PWA offline, video BISINDO lengkap untuk modul inti, uji pengguna, audit aksesibilitas |
 
-**Catatan v0.2:** login memakai sesi di browser (supabase-js). Pengecekan sesi di server (AUTH-11, lewat cookie dan `proxy.ts`) dibuat bersama Dapur Admin di v0.4, karena halaman yang perlu dilindungi baru ada di tahap itu. Menu "Dapur Admin" juga baru muncul di v0.4. Pengaturan tampilan yang ikut tersimpan di akun (A11Y-SET-2) dikerjakan di v0.3.
+**Catatan v0.2:** login memakai sesi di browser (supabase-js). Pengecekan sesi di server (AUTH-11, lewat cookie dan `proxy.ts`) dibuat bersama Dapur Admin di v0.4, karena halaman yang perlu dilindungi baru ada di tahap itu. Menu "Dapur Admin" juga baru muncul di v0.4.
+
+**Catatan v0.3:** selain PRG-1…5 dan LRN-6, tahap ini juga menyelesaikan A11Y-SET-1…3 (suara pelan, kurangi gerakan, dan pengaturan ikut tersimpan di akun). Kartu stempel tampil untuk peserta yang masuk; jika situs tidak memakai login, tampil untuk semua orang. "Lanjutkan" menawarkan pilihan (lanjut atau mulai dari awal) saat modul dibuka biasa, dan langsung melompat jika dibuka lewat tombol Lanjutkan.
 
 Setiap tahap selesai jika: fitur P0 tahap itu berjalan, lint dan build lolos, uji keyboard + pembaca layar + kontras tinggi lulus, dan README/peta jalan diperbarui.
 

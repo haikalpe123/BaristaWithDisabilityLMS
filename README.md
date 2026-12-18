@@ -10,11 +10,12 @@ SeduhSetara (Indonesian: *"brew equally"*) helps cafés and companies that emplo
 
 - One step per screen, with a big image, short sentences and safety tips
 - **Read aloud** button (browser text-to-speech, Indonesian voice)
-- **High-contrast mode** and **three text sizes**, remembered on the device
+- **High-contrast mode**, **three text sizes**, **slower read-aloud** and **reduce motion**, remembered on the device (and in the account when signed in)
+- **Progress page**: a coffee cup that fills up, a stamp card (one stamp per finished module) and a "continue where you left off" button
 - Keyboard and screen-reader friendly (skip link, focus management, ARIA labels)
 - [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) font for low-vision readers
 - Slot for **BISINDO** (Indonesian Sign Language) video per step
-- Progress saved on the device; database progress via Supabase is next
+- Progress saved on the device; with an account (Supabase) it syncs across devices
 
 ## Tech stack
 
@@ -47,7 +48,7 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 
 1. Buat proyek gratis di [supabase.com](https://supabase.com).
 2. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan *publishable key* dari dashboard Supabase.
-3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase.
+3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase. Jika kamu memperbarui dari versi lama, jalankan lagi seluruh file ini (aman dijalankan ulang).
 4. Agar email berisi **kode angka** (bukan tautan), buka **Authentication › Emails › Magic Link** dan pastikan isinya memuat `{{ .Token }}`. Contoh:
    ```html
    <h2>Kode masuk SeduhSetara</h2>
@@ -63,7 +64,8 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 - [x] Navigasi bar (atas di layar lebar, bawah di ponsel)
 - [x] Masuk/daftar dengan kode dari email, tanpa kata sandi (Supabase Auth)
 - [x] Progres peserta tersimpan di akun dan digabung dengan progres di perangkat
-- [ ] Halaman progres kreatif: cangkir, kartu stempel, "lanjutkan"
+- [x] Halaman progres kreatif: cangkir yang terisi, kartu stempel, tombol "Lanjutkan"
+- [x] Pengaturan suara pelan dan kurangi gerakan, ikut tersimpan di akun
 - [ ] Dapur Admin: tambah dan ubah modul, lihat progres peserta
 - [ ] Kuis bergambar
 - [ ] Video BISINDO untuk setiap langkah

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 // Menerapkan pengaturan tampilan yang tersimpan sebelum halaman muncul,
 // agar tampilan tidak "berkedip" saat dimuat.
-const applySavedSettings = `try{var d=document.documentElement;var t=localStorage.getItem("ss-text");var c=localStorage.getItem("ss-contrast");if(t)d.dataset.text=t;if(c)d.dataset.contrast=c;}catch(e){}`;
+const applySavedSettings = `try{var d=document.documentElement;["text","contrast","speech","motion"].forEach(function(k){var v=localStorage.getItem("ss-"+k);if(v)d.dataset[k]=v;});}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
