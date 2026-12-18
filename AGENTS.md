@@ -7,6 +7,7 @@ Open-source LMS for baristas with disabilities. The maintainer is a beginner, so
 - Keep it light: no heavy UI libraries; prefer static rendering.
 - Training content lives in `src/content/modules.ts` (licensed CC BY-SA 4.0); code is Apache-2.0.
 - Run `npm run lint` and `npm run build` before finishing.
+- The product spec is [`docs/PRD.md`](docs/PRD.md): follow it for features, roles, routes, data model and accessibility rules. If a change conflicts with it, raise it with the maintainer and update the PRD in the same change.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
