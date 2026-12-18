@@ -1,12 +1,13 @@
 "use client";
 
-import { modules } from "@/content/modules";
 import { formatDate, useProgress } from "@/lib/useProgress";
+import { useModules } from "./ModulesProvider";
 
 // "Kartu stempel" seperti kartu loyalitas di kedai kopi:
 // satu stempel untuk setiap materi yang selesai.
 export function StampCard() {
   const progress = useProgress();
+  const modules = useModules();
   const count = modules.filter((m) => m.slug in progress.completed).length;
 
   return (

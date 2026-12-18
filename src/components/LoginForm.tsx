@@ -144,7 +144,9 @@ export function LoginForm({ mode }: { mode: Mode }) {
         ? `Kamu sudah masuk. Progres dari perangkat ini (${localCount} materi) sudah kami simpan ke akunmu.`
         : "Kamu sudah masuk. Mulai sekarang progresmu tersimpan di akun.",
     );
-    router.push("/progres");
+    // Kembali ke halaman yang tadi diminta (misalnya Dapur Admin), jika ada.
+    const target = new URLSearchParams(window.location.search).get("ke");
+    router.push(target?.startsWith("/admin") ? target : "/progres");
   }
 
   const errorId = "galat-formulir";

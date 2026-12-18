@@ -6,6 +6,10 @@
 //    judul, ringkasan, dan langkah-langkahnya.
 // 3. Tulis setiap langkah dengan kalimat pendek dan sederhana:
 //    satu langkah = satu tindakan.
+//
+// Jika Supabase sudah diatur, modul dikelola lewat Dapur Admin (/admin) di website.
+// File ini lalu menjadi "modul bawaan" yang bisa diimpor ke database dengan satu tombol,
+// dan tetap dipakai jika database belum berisi modul yang terbit.
 
 export type Step = {
   title: string;
@@ -13,6 +17,8 @@ export type Step = {
   text: string;
   /** Gambar sementara berupa emoji, nanti bisa diganti foto asli. */
   emoji: string;
+  /** Alamat foto (opsional). Jika ada, foto dipakai menggantikan emoji. */
+  imageUrl?: string;
   /** Penjelasan gambar untuk pembaca layar (screen reader). */
   imageAlt: string;
   /** Catatan keselamatan atau tips (opsional). */
@@ -21,12 +27,16 @@ export type Step = {
   videoBisindoUrl?: string;
 };
 
+export type Level = "dasar" | "menengah" | "lanjut";
+
 export type Module = {
   slug: string;
   title: string;
   summary: string;
   emoji: string;
   durationMinutes: number;
+  /** Tingkat kesulitan (opsional, bawaan "dasar"). */
+  level?: Level;
   steps: Step[];
 };
 
@@ -122,6 +132,8 @@ export const modules: Module[] = [
   },
 ];
 
-export function getModule(slug: string): Module | undefined {
-  return modules.find((m) => m.slug === slug);
-}
+export const levelNames: Record<Level, string> = {
+  dasar: "Dasar",
+  menengah: "Menengah",
+  lanjut: "Lanjut",
+};

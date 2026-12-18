@@ -95,9 +95,9 @@ function SignedInPanel() {
           <dd>{roleNames[profile.role]}</dd>
         </dl>
         {profile.role === "admin" && (
-          <p className="text-muted">
-            Kamu admin. Dapur Admin untuk menambah modul sedang dibangun.
-          </p>
+          <Link href="/admin" className={`${btnSecondary} self-start`}>
+            <span aria-hidden="true">🧑‍🍳</span>Buka Dapur Admin
+          </Link>
         )}
         <Link href="/progres" className={`${btnPrimary} self-start`}>
           Lihat progres saya

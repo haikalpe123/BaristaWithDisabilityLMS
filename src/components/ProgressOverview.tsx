@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { modules } from "@/content/modules";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
 import { formatDate, moduleStatus, useProgress } from "@/lib/useProgress";
 import { useAuth } from "./AuthProvider";
 import { CoffeeCup } from "./CoffeeCup";
+import { useModules } from "./ModulesProvider";
 import { ContinueCard } from "./ContinueCard";
 import { WELCOME_KEY } from "./LoginForm";
 import { StampCard } from "./StampCard";
@@ -22,6 +22,7 @@ function encouragement(done: number, total: number) {
 export function ProgressOverview() {
   const { configured, loading, profile } = useAuth();
   const progress = useProgress();
+  const modules = useModules();
   const total = modules.length;
   const doneCount = modules.filter((m) => m.slug in progress.completed).length;
   // Kartu stempel untuk peserta yang masuk. Jika situs tidak memakai login, untuk semua.

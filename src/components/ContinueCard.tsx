@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { btnPrimary } from "@/lib/styles";
 import { modulesInProgress, useProgress } from "@/lib/useProgress";
+import { useModules } from "./ModulesProvider";
 
 // Kartu "Lanjutkan belajar": materi yang terakhir dibuka dan belum selesai.
 export function ContinueCard({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const progress = useProgress();
-  const latest = modulesInProgress(progress)[0];
+  const modules = useModules();
+  const latest = modulesInProgress(progress, modules)[0];
   if (!latest) return null;
 
   const Heading = `h${headingLevel}` as const;
