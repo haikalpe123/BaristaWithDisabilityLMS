@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { Atkinson_Hyperlegible } from "next/font/google";
+import Link from "next/link";
+import { AccessibilitySettings } from "@/components/AccessibilitySettings";
+import "./globals.css";
+
+// Atkinson Hyperlegible: huruf yang dirancang agar mudah dibaca oleh pengguna low vision.
+const atkinson = Atkinson_Hyperlegible({
+  variable: "--font-atkinson",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "SeduhSetara: Pelatihan Barista Inklusif",
+  description:
+    "Platform belajar open source yang aksesibel untuk barista dengan disabilitas.",
+};
+
+// Menerapkan pengaturan tampilan yang tersimpan sebelum halaman muncul,
+// agar tampilan tidak "berkedip" saat dimuat.
+const applySavedSettings = `try{var d=document.documentElement;var t=localStorage.getItem("ss-text");var c=localStorage.getItem("ss-contrast");if(t)d.dataset.text=t;if(c)d.dataset.contrast=c;}catch(e){}`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="id" className={`${atkinson.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applySavedSettings }} />
+      </head>
+      <body className="min-h-full flex flex-col font-sans">
+        <a
+          href="#konten"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 bg-primary text-primary-foreground px-4 py-3 rounded-lg z-50"
+        >
+          Lewati ke konten utama
+        </a>
+        <header className="border-b-2 border-border bg-surface">
+          <div className="mx-auto max-w-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <Link href="/" className="text-2xl font-bold text-primary no-underline">
+              <span aria-hidden="true">☕ </span>SeduhSetara
+            </Link>
+            <AccessibilitySettings />
+          </div>
+        </header>
+        <main id="konten" className="flex-1 mx-auto w-full max-w-3xl px-4 py-6">
+          {children}
+        </main>
+        <footer className="border-t-2 border-border text-muted text-sm">
+          <div className="mx-auto max-w-3xl px-4 py-4">
+            SeduhSetara adalah proyek open source untuk pelatihan barista inklusif.
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

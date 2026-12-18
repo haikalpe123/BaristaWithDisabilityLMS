@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/* Warna dasar. Rasio kontras teks sudah memenuhi standar WCAG AA. */
+:root {
+  --background: #fdf8f3;
+  --surface: #ffffff;
+  --foreground: #2a1a10;
+  --muted: #5c4a3d;
+  --primary: #6b3410;
+  --primary-foreground: #ffffff;
+  --border: #d9c7b8;
+  --focus: #1d4ed8;
+  --tip-bg: #fff4d6;
+}
+
+/* Mode kontras tinggi: hitam-putih-kuning untuk pengguna low vision. */
+html[data-contrast="high"] {
+  --background: #000000;
+  --surface: #000000;
+  --foreground: #ffffff;
+  --muted: #ffffff;
+  --primary: #ffe600;
+  --primary-foreground: #000000;
+  --border: #ffffff;
+  --focus: #ffe600;
+  --tip-bg: #1a1a1a;
+}
+
+/* Ukuran huruf yang bisa diatur pengguna. */
+html[data-text="besar"] {
+  font-size: 125%;
+}
+html[data-text="sangat-besar"] {
+  font-size: 150%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-tip: var(--tip-bg);
+  --font-sans: var(--font-atkinson);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  line-height: 1.6;
+}
+
+/* Garis fokus yang jelas untuk pengguna keyboard. */
+:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

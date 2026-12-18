@@ -1,0 +1,127 @@
+// Materi pelatihan SeduhSetara.
+//
+// Cara menambah modul baru (tidak perlu paham pemrograman):
+// 1. Salin salah satu modul di bawah (dari `{` sampai `},`).
+// 2. Ganti `slug` (alamat halaman, huruf kecil dan tanda hubung saja),
+//    judul, ringkasan, dan langkah-langkahnya.
+// 3. Tulis setiap langkah dengan kalimat pendek dan sederhana:
+//    satu langkah = satu tindakan.
+
+export type Step = {
+  title: string;
+  /** Instruksi utama, kalimat pendek dan sederhana. */
+  text: string;
+  /** Gambar sementara berupa emoji, nanti bisa diganti foto asli. */
+  emoji: string;
+  /** Penjelasan gambar untuk pembaca layar (screen reader). */
+  imageAlt: string;
+  /** Catatan keselamatan atau tips (opsional). */
+  tip?: string;
+  /** Alamat video BISINDO untuk langkah ini (opsional, diisi nanti). */
+  videoBisindoUrl?: string;
+};
+
+export type Module = {
+  slug: string;
+  title: string;
+  summary: string;
+  emoji: string;
+  durationMinutes: number;
+  steps: Step[];
+};
+
+export const modules: Module[] = [
+  {
+    slug: "menyiapkan-espresso",
+    title: "Menyiapkan Espresso",
+    summary: "Belajar membuat satu shot espresso, dari menggiling kopi sampai kopi keluar.",
+    emoji: "☕",
+    durationMinutes: 10,
+    steps: [
+      {
+        title: "Siapkan alat",
+        text: "Siapkan portafilter, timbangan, tamper, dan cangkir. Pastikan semuanya bersih dan kering.",
+        emoji: "🧰",
+        imageAlt: "Portafilter, timbangan, tamper, dan cangkir di atas meja bar.",
+      },
+      {
+        title: "Timbang kopi",
+        text: "Taruh portafilter di timbangan. Giling kopi sampai beratnya 18 gram.",
+        emoji: "⚖️",
+        imageAlt: "Portafilter di atas timbangan yang menunjukkan angka 18 gram.",
+        tip: "Jika lebih dari 18 gram, buang sedikit. Jika kurang, tambah sedikit.",
+      },
+      {
+        title: "Ratakan kopi",
+        text: "Ketuk pelan sisi portafilter agar bubuk kopi rata. Permukaannya harus datar.",
+        emoji: "🫳",
+        imageAlt: "Bubuk kopi yang sudah rata di dalam portafilter.",
+      },
+      {
+        title: "Tekan kopi (tamping)",
+        text: "Letakkan tamper di atas kopi. Tekan lurus ke bawah dengan kuat, satu kali.",
+        emoji: "⬇️",
+        imageAlt: "Tangan menekan tamper lurus ke bawah di atas portafilter.",
+        tip: "Tamper harus lurus, tidak miring.",
+      },
+      {
+        title: "Bilas mesin",
+        text: "Tekan tombol air di mesin selama 2 detik tanpa portafilter. Ini membersihkan sisa kopi lama.",
+        emoji: "💧",
+        imageAlt: "Air keluar dari kepala mesin espresso.",
+        tip: "Hati-hati, air sangat panas.",
+      },
+      {
+        title: "Pasang dan seduh",
+        text: "Kunci portafilter ke mesin. Taruh cangkir di bawahnya. Tekan tombol seduh.",
+        emoji: "▶️",
+        imageAlt: "Portafilter terpasang di mesin dengan cangkir di bawahnya.",
+      },
+      {
+        title: "Tunggu dan selesai",
+        text: "Kopi keluar sekitar 25 sampai 30 detik. Hentikan saat kopi di cangkir sekitar 36 gram.",
+        emoji: "✅",
+        imageAlt: "Espresso dengan lapisan krema cokelat di dalam cangkir.",
+        tip: "Jika kopi keluar terlalu cepat, gilingan perlu lebih halus. Tanyakan ke trainer.",
+      },
+    ],
+  },
+  {
+    slug: "kebersihan-area-bar",
+    title: "Kebersihan Area Bar",
+    summary: "Langkah sederhana menjaga area bar tetap bersih dan aman setiap hari.",
+    emoji: "🧽",
+    durationMinutes: 5,
+    steps: [
+      {
+        title: "Cuci tangan",
+        text: "Cuci tangan dengan sabun selama 20 detik sebelum mulai bekerja.",
+        emoji: "🧼",
+        imageAlt: "Tangan dicuci dengan sabun di wastafel.",
+      },
+      {
+        title: "Lap meja bar",
+        text: "Lap meja bar dengan kain bersih yang sedikit basah. Mulai dari ujung kiri ke kanan.",
+        emoji: "🧻",
+        imageAlt: "Kain lap membersihkan meja bar.",
+      },
+      {
+        title: "Bersihkan steam wand",
+        text: "Setelah memanaskan susu, lap steam wand dengan kain khusus, lalu buka uap 1 detik.",
+        emoji: "🥛",
+        imageAlt: "Steam wand mesin espresso dilap dengan kain.",
+        tip: "Steam wand sangat panas. Selalu pakai kain, jangan pegang langsung.",
+      },
+      {
+        title: "Buang ampas kopi",
+        text: "Ketuk portafilter ke knock box untuk membuang ampas kopi.",
+        emoji: "🗑️",
+        imageAlt: "Ampas kopi dibuang ke dalam knock box.",
+      },
+    ],
+  },
+];
+
+export function getModule(slug: string): Module | undefined {
+  return modules.find((m) => m.slug === slug);
+}
