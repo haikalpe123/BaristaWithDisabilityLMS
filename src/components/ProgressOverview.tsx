@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
 import { formatDate, moduleStatus, useProgress } from "@/lib/useProgress";
 import { useAuth } from "./AuthProvider";
+import { CertificateTeaser } from "./CertificateView";
 import { CoffeeCup } from "./CoffeeCup";
 import { useModules } from "./ModulesProvider";
 import { ContinueCard } from "./ContinueCard";
@@ -90,6 +91,8 @@ export function ProgressOverview() {
 
       <ContinueCard />
 
+      <CertificateTeaser />
+
       {configured && !loading && !profile && (
         <section
           aria-labelledby="judul-ajakan"
@@ -154,6 +157,12 @@ export function ProgressOverview() {
                       <span aria-hidden="true">{icon} </span>
                       {text}
                     </span>
+                    {progress.quiz[m.slug] && (
+                      <span className="text-muted">
+                        <span aria-hidden="true">📝 </span>Kuis terbaik: {progress.quiz[m.slug].score} dari{" "}
+                        {progress.quiz[m.slug].total} benar
+                      </span>
+                    )}
                   </span>
                 </Link>
               </li>

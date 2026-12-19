@@ -94,7 +94,7 @@ function SignedInPanel() {
           <dt className="font-bold">Peran</dt>
           <dd>{roleNames[profile.role]}</dd>
         </dl>
-        {profile.role === "admin" && (
+        {(profile.role === "admin" || profile.role === "trainer") && (
           <Link href="/admin" className={`${btnSecondary} self-start`}>
             <span aria-hidden="true">🧑‍🍳</span>Buka Dapur Admin
           </Link>

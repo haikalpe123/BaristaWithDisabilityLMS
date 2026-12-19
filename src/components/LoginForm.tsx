@@ -152,7 +152,10 @@ export function LoginForm({ mode }: { mode: Mode }) {
     );
     // Kembali ke halaman yang tadi diminta (misalnya Dapur Admin), jika ada.
     const target = new URLSearchParams(window.location.search).get("ke");
-    router.push(target?.startsWith("/admin") ? target : "/progres");
+    // Halaman admin dibuka dengan muat ulang penuh, agar server langsung membaca sesi baru
+    // (dan agar tautan unduhan CSV tetap berfungsi).
+    if (target?.startsWith("/admin")) window.location.assign(target);
+    else router.push("/progres");
   }
 
   const errorId = "galat-formulir";

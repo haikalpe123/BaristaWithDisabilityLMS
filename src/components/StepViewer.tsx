@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Module } from "@/content/modules";
-import { speechRate } from "@/lib/displaySettings";
 import { getProgress, markCompleted, markStepSeen } from "@/lib/progress";
+import { canSpeak as speechSupported, speak, stopSpeaking } from "@/lib/speech";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
 import { useProgress } from "@/lib/useProgress";
 import { useAuth } from "./AuthProvider";
 import { CoffeeCup } from "./CoffeeCup";
+import { QuizPlayer } from "./QuizPlayer";
 
 const noSubscribe = () => () => {};
 
@@ -23,13 +24,10 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
   /** `true` jika baru saja mendapat stempel (pertama kali selesai). */
   const [newStamp, setNewStamp] = useState(false);
   const [resumeDismissed, setResumeDismissed] = useState(false);
+  const [quizMode, setQuizMode] = useState(false);
   const { configured, loading, profile } = useAuth();
   const progress = useProgress();
-  const canSpeak = useSyncExternalStore(
-    noSubscribe,
-    () => "speechSynthesis" in window,
-    () => false,
-  );
+  const canSpeak = useSyncExternalStore(noSubscribe, speechSupported, () => false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstRender = useRef(true);
 
@@ -67,7 +65,7 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
   }, [module.slug, total, preview]);
 
   // Hentikan suara saat pengguna meninggalkan halaman.
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeaking(), []);
 
   // Pindahkan fokus ke judul langkah baru, agar pengguna pembaca layar langsung mendengarnya.
   useEffect(() => {
@@ -75,18 +73,12 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
       isFirstRender.current = false;
       return;
     }
-    window.speechSynthesis?.cancel();
-    headingRef.current?.focus();
-  }, [index, finished]);
+    stopSpeaking();
+    if (!quizMode) headingRef.current?.focus();
+  }, [index, finished, quizMode]);
 
-  function speak() {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const words = [step.title, step.text, step.tip ? `Tips: ${step.tip}` : ""].join(". ");
-    const utterance = new SpeechSynthesisUtterance(words);
-    utterance.lang = "id-ID";
-    utterance.rate = speechRate();
-    synth.speak(utterance);
+  function speakStep() {
+    speak([step.title, step.text, step.tip ? `Tips: ${step.tip}` : undefined]);
   }
 
   function finish() {
@@ -94,6 +86,12 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
     setFinished(true);
   }
 
+  const quizCount = module.quiz?.length ?? 0;
+  const bestQuiz = progress.quiz[module.slug];
+
+  if (finished && quizMode) {
+    return <QuizPlayer module={module} preview={preview} onExit={() => setQuizMode(false)} />;
+  }
 
   if (finished) {
     return (
@@ -122,6 +120,22 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
           ) : (
             <p className="text-lg">Kamu mengulang materi ini. Latihan membuatmu makin mahir!</p>
           ))}
+
+        {quizCount > 0 && (
+          <div className="w-full rounded-xl border-2 border-primary p-4 flex flex-col items-center gap-3">
+            <p className="text-lg font-bold">
+              <span aria-hidden="true">📝 </span>Cek pemahamanmu dengan kuis bergambar ({quizCount} soal).
+            </p>
+            {bestQuiz && !preview && (
+              <p className="text-lg">
+                Nilai terbaikmu: {bestQuiz.score} dari {bestQuiz.total} benar.
+              </p>
+            )}
+            <button type="button" onClick={() => setQuizMode(true)} className={btnPrimary}>
+              {bestQuiz && !preview ? "Ulangi kuis" : "Mulai kuis"}
+            </button>
+          </div>
+        )}
 
         {!preview && configured && !loading && !profile && (
           <div className="rounded-xl bg-tip border-2 border-border p-4 flex flex-col items-center gap-3">
@@ -223,7 +237,7 @@ export function StepViewer({ module, preview = false }: { module: Module; previe
         {canSpeak && (
           <button
             type="button"
-            onClick={speak}
+            onClick={speakStep}
             className={`${btnSecondary} self-start`}
           >
             <span aria-hidden="true">🔊&nbsp;</span>Dengarkan langkah ini

@@ -1,4 +1,4 @@
--- Struktur database SeduhSetara (v0.4: login, progres, pengaturan tampilan, dan modul).
+-- Struktur database SeduhSetara (v0.5: login, progres, modul, kuis, sertifikat, dan peran).
 -- Cara pakai: buka dashboard Supabase > SQL Editor > tempel isi file ini > Run.
 -- File ini aman dijalankan ulang.
 
@@ -71,8 +71,23 @@ as $$
   );
 $$;
 
+-- Apakah pengguna yang sedang login adalah staf (admin atau trainer)?
+-- Trainer boleh MELIHAT progres peserta, tapi tidak boleh mengubah modul atau peran.
+create or replace function public.is_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role in ('admin', 'trainer')
+  );
+$$;
+
 -- Keamanan: setiap orang hanya bisa membaca dan mengubah datanya sendiri.
--- Admin boleh membaca data semua peserta.
+-- Staf (admin dan trainer) boleh membaca data semua peserta.
 alter table public.profiles enable row level security;
 alter table public.module_progress enable row level security;
 alter table public.step_progress enable row level security;
@@ -80,18 +95,21 @@ alter table public.step_progress enable row level security;
 drop policy if exists "Lihat profil sendiri" on public.profiles;
 drop policy if exists "Ubah profil sendiri" on public.profiles;
 drop policy if exists "Admin lihat semua profil" on public.profiles;
+drop policy if exists "Staf lihat semua profil" on public.profiles;
 drop policy if exists "Lihat progres sendiri" on public.module_progress;
 drop policy if exists "Catat progres sendiri" on public.module_progress;
 drop policy if exists "Admin lihat semua progres" on public.module_progress;
+drop policy if exists "Staf lihat semua progres" on public.module_progress;
 drop policy if exists "Lihat langkah sendiri" on public.step_progress;
 drop policy if exists "Admin lihat semua langkah" on public.step_progress;
+drop policy if exists "Staf lihat semua langkah" on public.step_progress;
 drop policy if exists "Catat langkah sendiri" on public.step_progress;
 drop policy if exists "Ubah langkah sendiri" on public.step_progress;
 
 create policy "Lihat profil sendiri" on public.profiles
   for select using ((select auth.uid()) = id);
-create policy "Admin lihat semua profil" on public.profiles
-  for select using ((select public.is_admin()));
+create policy "Staf lihat semua profil" on public.profiles
+  for select using ((select public.is_staff()));
 create policy "Ubah profil sendiri" on public.profiles
   for update using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
@@ -102,15 +120,15 @@ grant update (full_name, display_settings) on public.profiles to authenticated;
 
 create policy "Lihat progres sendiri" on public.module_progress
   for select using ((select auth.uid()) = user_id);
-create policy "Admin lihat semua progres" on public.module_progress
-  for select using ((select public.is_admin()));
+create policy "Staf lihat semua progres" on public.module_progress
+  for select using ((select public.is_staff()));
 create policy "Catat progres sendiri" on public.module_progress
   for insert with check ((select auth.uid()) = user_id);
 
 create policy "Lihat langkah sendiri" on public.step_progress
   for select using ((select auth.uid()) = user_id);
-create policy "Admin lihat semua langkah" on public.step_progress
-  for select using ((select public.is_admin()));
+create policy "Staf lihat semua langkah" on public.step_progress
+  for select using ((select public.is_staff()));
 create policy "Catat langkah sendiri" on public.step_progress
   for insert with check ((select auth.uid()) = user_id);
 create policy "Ubah langkah sendiri" on public.step_progress
@@ -159,13 +177,50 @@ create table if not exists public.module_steps (
 
 create index if not exists module_steps_module_id_idx on public.module_steps (module_id);
 
+-- (v0.5) Modul wajib untuk sertifikat. Bawaan: wajib.
+alter table public.modules
+  add column if not exists required_for_certificate boolean not null default true;
+
+-- (v0.5) Kuis bergambar di akhir modul (opsional).
+-- options: daftar 2–4 pilihan, contoh:
+--   [{"label": "18 gram", "emoji": "⚖️", "imageUrl": "", "imageAlt": "", "correct": true}, ...]
+create table if not exists public.module_quiz_questions (
+  id uuid primary key default gen_random_uuid(),
+  module_id uuid not null references public.modules (id) on delete cascade,
+  position integer not null check (position >= 0),
+  question text not null check (length(trim(question)) > 0),
+  options jsonb not null check (
+    jsonb_typeof(options) = 'array' and jsonb_array_length(options) between 2 and 4
+  ),
+  explanation text,
+  unique (module_id, position)
+);
+
+-- (v0.5) Hasil kuis terbaik setiap peserta per modul.
+create table if not exists public.quiz_results (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  module_slug text not null,
+  score integer not null check (score >= 0),
+  total integer not null check (total > 0 and score <= total),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, module_slug)
+);
+
 alter table public.modules enable row level security;
 alter table public.module_steps enable row level security;
+alter table public.module_quiz_questions enable row level security;
+alter table public.quiz_results enable row level security;
 
 drop policy if exists "Semua orang lihat modul terbit" on public.modules;
 drop policy if exists "Admin kelola modul" on public.modules;
 drop policy if exists "Semua orang lihat langkah modul terbit" on public.module_steps;
 drop policy if exists "Admin kelola langkah" on public.module_steps;
+drop policy if exists "Semua orang lihat kuis modul terbit" on public.module_quiz_questions;
+drop policy if exists "Admin kelola kuis" on public.module_quiz_questions;
+drop policy if exists "Lihat hasil kuis sendiri" on public.quiz_results;
+drop policy if exists "Staf lihat semua hasil kuis" on public.quiz_results;
+drop policy if exists "Catat hasil kuis sendiri" on public.quiz_results;
+drop policy if exists "Ubah hasil kuis sendiri" on public.quiz_results;
 
 create policy "Semua orang lihat modul terbit" on public.modules
   for select using (status = 'terbit' or (select public.is_admin()));
@@ -181,6 +236,25 @@ create policy "Semua orang lihat langkah modul terbit" on public.module_steps
   );
 create policy "Admin kelola langkah" on public.module_steps
   for all using ((select public.is_admin())) with check ((select public.is_admin()));
+
+create policy "Semua orang lihat kuis modul terbit" on public.module_quiz_questions
+  for select using (
+    exists (
+      select 1 from public.modules m
+      where m.id = module_id and (m.status = 'terbit' or (select public.is_admin()))
+    )
+  );
+create policy "Admin kelola kuis" on public.module_quiz_questions
+  for all using ((select public.is_admin())) with check ((select public.is_admin()));
+
+create policy "Lihat hasil kuis sendiri" on public.quiz_results
+  for select using ((select auth.uid()) = user_id);
+create policy "Staf lihat semua hasil kuis" on public.quiz_results
+  for select using ((select public.is_staff()));
+create policy "Catat hasil kuis sendiri" on public.quiz_results
+  for insert with check ((select auth.uid()) = user_id);
+create policy "Ubah hasil kuis sendiri" on public.quiz_results
+  for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Menyimpan modul beserta semua langkahnya sekaligus (semua berhasil, atau tidak sama sekali).
 -- Dipanggil dari Dapur Admin. `security invoker`: aturan RLS di atas tetap berlaku.
@@ -200,7 +274,7 @@ begin
   end if;
 
   if v_module_id is null then
-    insert into public.modules (slug, title, summary, emoji, cover_image_url, duration_minutes, level, sort_order, created_by)
+    insert into public.modules (slug, title, summary, emoji, cover_image_url, duration_minutes, level, sort_order, required_for_certificate, created_by)
     values (
       payload ->> 'slug',
       payload ->> 'title',
@@ -210,6 +284,7 @@ begin
       coalesce((payload ->> 'durationMinutes')::integer, 10),
       coalesce(payload ->> 'level', 'dasar'),
       coalesce((payload ->> 'sortOrder')::integer, (select coalesce(max(sort_order), 0) + 1 from public.modules)),
+      coalesce((payload ->> 'requiredForCertificate')::boolean, true),
       (select auth.uid())
     )
     returning id into v_module_id;
@@ -231,6 +306,7 @@ begin
       duration_minutes = coalesce((payload ->> 'durationMinutes')::integer, 10),
       level = coalesce(payload ->> 'level', 'dasar'),
       sort_order = coalesce((payload ->> 'sortOrder')::integer, sort_order),
+      required_for_certificate = coalesce((payload ->> 'requiredForCertificate')::boolean, required_for_certificate),
       updated_at = now()
     where id = v_module_id;
   end if;
@@ -249,7 +325,42 @@ begin
     nullif(step.value ->> 'videoBisindoUrl', '')
   from jsonb_array_elements(coalesce(payload -> 'steps', '[]'::jsonb)) with ordinality as step;
 
+  delete from public.module_quiz_questions where module_quiz_questions.module_id = v_module_id;
+  insert into public.module_quiz_questions (module_id, position, question, options, explanation)
+  select
+    v_module_id,
+    (q.ordinality - 1)::integer,
+    q.value ->> 'question',
+    q.value -> 'options',
+    nullif(q.value ->> 'explanation', '')
+  from jsonb_array_elements(coalesce(payload -> 'quiz', '[]'::jsonb)) with ordinality as q;
+
   return v_module_id;
+end;
+$$;
+
+-- (v0.5) Admin mengubah peran orang lain: peserta, trainer, atau admin.
+-- `security definer` karena kolom role tidak boleh diubah langsung oleh siapa pun.
+create or replace function public.set_user_role(target uuid, new_role text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Hanya admin yang boleh mengubah peran.';
+  end if;
+  if target = (select auth.uid()) then
+    raise exception 'Kamu tidak bisa mengubah peranmu sendiri.';
+  end if;
+  if new_role not in ('peserta', 'trainer', 'admin') then
+    raise exception 'Peran tidak dikenal.';
+  end if;
+  update public.profiles set role = new_role where id = target;
+  if not found then
+    raise exception 'Pengguna tidak ditemukan.';
+  end if;
 end;
 $$;
 
@@ -294,8 +405,16 @@ grant select on public.profiles to authenticated;
 grant select, insert on public.module_progress to authenticated;
 grant select, insert, update on public.step_progress to authenticated;
 
+grant select on public.module_quiz_questions to anon, authenticated;
+grant insert, update, delete on public.module_quiz_questions to authenticated;
+grant select, insert, update on public.quiz_results to authenticated;
+
 grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_staff() to anon, authenticated;
 grant execute on function public.save_module(jsonb) to authenticated;
+-- Fungsi ini hanya untuk pengguna yang sudah masuk (di dalamnya dicek: harus admin).
+revoke execute on function public.set_user_role(uuid, text) from public, anon;
+grant execute on function public.set_user_role(uuid, text) to authenticated;
 
 -- Menjadikan seseorang admin (jalankan manual, ganti emailnya):
 -- update public.profiles set role = 'admin'

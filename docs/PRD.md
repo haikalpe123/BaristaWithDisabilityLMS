@@ -204,8 +204,8 @@ Prioritas: **P0** wajib untuk rilis berikutnya, **P1** sebaiknya ada, **P2** nan
 |---|---|
 | ADM-12 (P0) | Tabel peserta: nama, tanggal daftar, modul selesai, aktivitas terakhir. Tabel memakai `<table>` dengan `<th scope>` dan bisa diurutkan dengan tombol yang diumumkan. |
 | ADM-13 (P0) | Halaman detail peserta: progres per modul dan langkah. |
-| ADM-14 (P1) | Ubah peran pengguna (peserta ↔ admin) dengan konfirmasi. |
-| ADM-15 (P1) | Ekspor progres ke CSV untuk laporan kafe/donor. |
+| ADM-14 (P1) | Ubah peran pengguna (peserta, trainer, admin) dengan konfirmasi. Admin tidak bisa mengubah perannya sendiri, agar Dapur Admin tidak pernah terkunci tanpa admin. |
+| ADM-15 (P1) | Ekspor progres ke CSV untuk laporan kafe/donor. Pemisah titik koma (;) dan UTF-8 dengan BOM, agar langsung rapi di Excel berbahasa Indonesia. |
 
 ### 6.7 Pengaturan tampilan (P0, sudah ada sebagian)
 
@@ -402,7 +402,7 @@ Analitik harus menghormati privasi (tanpa pelacak pihak ketiga; cukup hitungan a
 | **v0.2** (sudah) | Navigasi + Login | NAV-1…8, AUTH-1…11, profil, gabung progres perangkat ke akun |
 | **v0.3** (sudah) | Progres | PRG-1…5, halaman Progres Saya, kartu stempel, "Lanjutkan" |
 | **v0.4** (sudah) | Dapur Admin | ADM-1…13, modul pindah ke database + seed, Storage gambar, revalidasi |
-| **v0.5** | Pelengkap | Kuis bergambar, sertifikat, ekspor CSV, ubah peran, peran trainer terpisah |
+| **v0.5** (sudah) | Pelengkap | Kuis bergambar, sertifikat, ekspor CSV, ubah peran, peran trainer terpisah |
 | **v1.0** | Siap dipakai luas | PWA offline, video BISINDO lengkap untuk modul inti, uji pengguna, audit aksesibilitas |
 
 **Catatan v0.2:** login memakai sesi di browser (supabase-js). Pengecekan sesi di server (AUTH-11, lewat cookie dan `proxy.ts`) dibuat bersama Dapur Admin di v0.4, karena halaman yang perlu dilindungi baru ada di tahap itu. Menu "Dapur Admin" juga baru muncul di v0.4.
@@ -415,6 +415,12 @@ Analitik harus menghormati privasi (tanpa pelacak pihak ketiga; cukup hitungan a
 - ADM-8: draf disimpan dengan tombol **Simpan draf**, bukan otomatis. Sebagai gantinya, ada tanda "perubahan belum disimpan" dan peringatan saat menutup halaman.
 - ADM-11: modul bawaan dimasukkan ke database dengan tombol **Impor modul bawaan** di Dapur Admin. Selama database belum berisi modul terbit, website memakai modul dari file.
 - ADM-12 dan ADM-13 selesai; ADM-14 dan ADM-15 tetap di v0.5. Email peserta tidak ditampilkan di Dapur Admin (cukup nama), sesuai prinsip data minimal.
+
+**Catatan v0.5:**
+- **Kuis (LRN-7):** opsional per modul, 2–4 pilihan bergambar per soal, tepat satu jawaban benar. Ditawarkan di layar "Materi selesai"; kuis tidak menjadi syarat stempel atau sertifikat (sesuai prinsip "tanpa hukuman"). Nilai terbaik disimpan di perangkat dan di akun (tabel `quiz_results`), dan terlihat oleh staf.
+- **Sertifikat (PRG-6):** halaman `/sertifikat` berupa teks HTML yang bisa dicetak atau disimpan PDF lewat jendela cetak browser. Untuk peserta yang masuk; jika situs tidak memakai Supabase, siapa pun bisa mengetik namanya sendiri.
+- **Trainer:** bisa membuka Ringkasan dan Peserta (termasuk unduh CSV), tapi tidak bisa mengelola modul atau mengubah peran. Diatur di server (`checkStaff`) dan di database (`is_staff()`).
+- Tombol **Impor modul bawaan** juga menambahkan kuis bawaan ke modul bawaan yang belum punya kuis, tanpa menimpa isi yang sudah diubah admin.
 
 Setiap tahap selesai jika: fitur P0 tahap itu berjalan, lint dan build lolos, uji keyboard + pembaca layar + kontras tinggi lulus, dan README/peta jalan diperbarui.
 
@@ -441,7 +447,7 @@ Setiap tahap selesai jika: fitur P0 tahap itu berjalan, lint dan build lolos, uj
 
 1. Apakah peserta perlu dikelompokkan per kafe/kelas sejak v0.4, atau cukup satu daftar?
 2. Siapa yang menyetujui modul baru: langsung terbit oleh admin, atau perlu peninjau kedua?
-3. Modul mana yang "wajib" untuk sertifikat?
+3. ~~Modul mana yang "wajib" untuk sertifikat?~~ Diputuskan di v0.5: admin menandai setiap modul **Wajib untuk sertifikat** (bawaan: wajib). Sertifikat diberikan setelah semua modul wajib yang terbit selesai.
 4. Apakah admin boleh membuatkan akun untuk peserta yang tidak punya email?
 
 ## 17. Glosarium

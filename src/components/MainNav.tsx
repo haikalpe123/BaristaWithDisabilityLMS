@@ -16,7 +16,7 @@ function useItems({ withAdmin = false } = {}): Item[] {
   const { configured, loading, profile } = useAuth();
   if (!configured) return baseItems;
   const adminItem: Item[] =
-    withAdmin && profile?.role === "admin"
+    withAdmin && (profile?.role === "admin" || profile?.role === "trainer")
       ? [{ href: "/admin", label: "Dapur Admin", shortLabel: "Admin", icon: "🧑‍🍳" }]
       : [];
   const accountLabel = loading ? "Akun" : profile ? "Akun Saya" : "Masuk";

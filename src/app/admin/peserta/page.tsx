@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AdminLoading, NoAccess } from "@/components/admin/NoAccess";
 import { ParticipantsTable, type ParticipantRow } from "@/components/admin/ParticipantsTable";
-import { checkAdmin } from "@/lib/admin";
+import { checkStaff } from "@/lib/admin";
 import { getPublishedModules } from "@/lib/modules";
 import { getServerSupabase } from "@/lib/supabase-server";
 
@@ -26,7 +26,7 @@ function latest(a: string | null, b: string | null) {
 }
 
 async function Participants() {
-  const admin = await checkAdmin();
+  const admin = await checkStaff();
   if (!admin.ok) return <NoAccess reason={admin.reason} />;
   const supabase = (await getServerSupabase())!;
 
@@ -67,7 +67,17 @@ async function Participants() {
   }
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-lg">{rows.length} orang terdaftar. Tekan judul kolom untuk mengurutkan.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-lg">{rows.length} orang terdaftar. Tekan judul kolom untuk mengurutkan.</p>
+        {/* Tautan unduhan biasa (bukan navigasi Next.js), agar browser menyimpan file CSV. */}
+        <a
+          href="/admin/peserta/ekspor"
+          download
+          className="inline-flex min-h-14 items-center gap-2 rounded-xl border-2 border-muted bg-surface px-5 text-lg font-bold no-underline text-foreground hover:border-primary"
+        >
+          <span aria-hidden="true">⬇</span>Unduh CSV
+        </a>
+      </div>
       <ParticipantsTable rows={rows} totalModules={modules.length} />
     </div>
   );

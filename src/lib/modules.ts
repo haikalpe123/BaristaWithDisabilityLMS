@@ -1,5 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { modules as builtInModules, type Level, type Module } from "@/content/modules";
+import {
+  modules as builtInModules,
+  type Level,
+  type Module,
+  type QuizOption,
+} from "@/content/modules";
 import { getPublicSupabase } from "./supabase-server";
 
 // Mengambil modul yang sudah TERBIT untuk halaman publik.
@@ -23,6 +28,13 @@ type StepRow = {
   video_bisindo_url: string | null;
 };
 
+type QuizRow = {
+  position: number;
+  question: string;
+  options: QuizOption[];
+  explanation: string | null;
+};
+
 export type ModuleRow = {
   id: string;
   slug: string;
@@ -35,7 +47,9 @@ export type ModuleRow = {
   status: "draf" | "terbit" | "arsip";
   published_at: string | null;
   updated_at: string;
+  required_for_certificate: boolean;
   module_steps: StepRow[];
+  module_quiz_questions: QuizRow[];
 };
 
 export function rowToModule(row: ModuleRow): Module {
@@ -46,6 +60,20 @@ export function rowToModule(row: ModuleRow): Module {
     emoji: row.emoji,
     durationMinutes: row.duration_minutes,
     level: row.level,
+    requiredForCertificate: row.required_for_certificate,
+    quiz: [...(row.module_quiz_questions ?? [])]
+      .sort((a, b) => a.position - b.position)
+      .map((q) => ({
+        question: q.question,
+        options: q.options.map((o) => ({
+          label: o.label,
+          emoji: o.emoji || "☕",
+          imageUrl: o.imageUrl || undefined,
+          imageAlt: o.imageAlt || undefined,
+          correct: Boolean(o.correct),
+        })),
+        explanation: q.explanation ?? undefined,
+      })),
     steps: [...row.module_steps]
       .sort((a, b) => a.position - b.position)
       .map((s) => ({
@@ -61,7 +89,7 @@ export function rowToModule(row: ModuleRow): Module {
 }
 
 export const MODULE_SELECT =
-  "id, slug, title, summary, emoji, duration_minutes, level, sort_order, status, published_at, updated_at, module_steps(position, title, text, emoji, image_url, image_alt, tip, video_bisindo_url)";
+  "id, slug, title, summary, emoji, duration_minutes, level, sort_order, status, published_at, updated_at, required_for_certificate, module_steps(position, title, text, emoji, image_url, image_alt, tip, video_bisindo_url), module_quiz_questions(position, question, options, explanation)";
 
 export async function getPublishedModules(): Promise<Module[]> {
   "use cache";

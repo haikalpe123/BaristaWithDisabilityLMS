@@ -29,6 +29,24 @@ export type Step = {
 
 export type Level = "dasar" | "menengah" | "lanjut";
 
+/** Satu pilihan jawaban kuis: teks pendek dengan gambar (emoji atau foto). */
+export type QuizOption = {
+  label: string;
+  emoji: string;
+  imageUrl?: string;
+  /** Penjelasan foto untuk pembaca layar (wajib jika ada foto). */
+  imageAlt?: string;
+  correct: boolean;
+};
+
+export type QuizQuestion = {
+  question: string;
+  /** 2 sampai 4 pilihan, tepat satu yang benar. */
+  options: QuizOption[];
+  /** Penjelasan singkat yang ditampilkan setelah menjawab (opsional). */
+  explanation?: string;
+};
+
 export type Module = {
   slug: string;
   title: string;
@@ -37,7 +55,11 @@ export type Module = {
   durationMinutes: number;
   /** Tingkat kesulitan (opsional, bawaan "dasar"). */
   level?: Level;
+  /** Wajib diselesaikan untuk mendapat sertifikat? Bawaan: ya. */
+  requiredForCertificate?: boolean;
   steps: Step[];
+  /** Kuis bergambar di akhir modul (opsional). */
+  quiz?: QuizQuestion[];
 };
 
 export const modules: Module[] = [
@@ -95,6 +117,33 @@ export const modules: Module[] = [
         tip: "Jika kopi keluar terlalu cepat, gilingan perlu lebih halus. Tanyakan ke trainer.",
       },
     ],
+    quiz: [
+      {
+        question: "Berapa gram kopi untuk satu espresso?",
+        options: [
+          { label: "18 gram", emoji: "⚖️", correct: true },
+          { label: "5 gram", emoji: "🥄", correct: false },
+          { label: "50 gram", emoji: "🪣", correct: false },
+        ],
+        explanation: "Timbang kopi sampai 18 gram.",
+      },
+      {
+        question: "Bagaimana cara menekan tamper?",
+        options: [
+          { label: "Lurus ke bawah, satu kali", emoji: "⬇️", correct: true },
+          { label: "Miring ke samping", emoji: "↘️", correct: false },
+        ],
+        explanation: "Tamper harus lurus, tidak miring.",
+      },
+      {
+        question: "Air dari mesin espresso itu…",
+        options: [
+          { label: "Sangat panas, hati-hati", emoji: "🔥", correct: true },
+          { label: "Dingin, aman dipegang", emoji: "🧊", correct: false },
+        ],
+        explanation: "Air dan uap mesin sangat panas. Jauhkan tangan.",
+      },
+    ],
   },
   {
     slug: "kebersihan-area-bar",
@@ -127,6 +176,25 @@ export const modules: Module[] = [
         text: "Ketuk portafilter ke knock box untuk membuang ampas kopi.",
         emoji: "🗑️",
         imageAlt: "Ampas kopi dibuang ke dalam knock box.",
+      },
+    ],
+    quiz: [
+      {
+        question: "Kapan kita cuci tangan?",
+        options: [
+          { label: "Sebelum mulai bekerja", emoji: "🧼", correct: true },
+          { label: "Hanya saat pulang", emoji: "🏠", correct: false },
+        ],
+        explanation: "Cuci tangan dengan sabun sebelum mulai bekerja.",
+      },
+      {
+        question: "Ampas kopi dibuang ke mana?",
+        options: [
+          { label: "Knock box", emoji: "🗑️", correct: true },
+          { label: "Wastafel", emoji: "🚰", correct: false },
+          { label: "Meja bar", emoji: "🪵", correct: false },
+        ],
+        explanation: "Ketuk portafilter ke knock box.",
       },
     ],
   },

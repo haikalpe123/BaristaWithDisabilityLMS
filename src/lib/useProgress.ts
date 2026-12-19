@@ -1,5 +1,11 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { getProgressSnapshot, parseProgress, subscribeProgress, type Progress } from "./progress";
+import {
+  emptyProgress,
+  getProgressSnapshot,
+  parseProgress,
+  subscribeProgress,
+  type Progress,
+} from "./progress";
 
 /**
  * Progres belajar di perangkat ini, dan otomatis diperbarui saat berubah.
@@ -10,7 +16,7 @@ export function useProgress(): Progress & { ready: boolean } {
   return useMemo(
     () =>
       snapshot === null
-        ? { completed: {}, steps: {}, ready: false }
+        ? { ...emptyProgress(), ready: false }
         : { ...parseProgress(snapshot), ready: true },
     [snapshot],
   );
