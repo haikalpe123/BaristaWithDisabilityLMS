@@ -86,20 +86,29 @@ async function Summary() {
         ))}
       </ul>
 
-      {isAdmin && builtInPending.length > 0 && (
+      {/* Selalu tampil untuk admin. Aman ditekan berkali-kali: tidak menimpa atau menggandakan isi. */}
+      {isAdmin && (
         <section
           aria-labelledby="judul-impor"
-          className="rounded-2xl border-2 border-primary bg-tip p-6 flex flex-col gap-3"
+          className={`rounded-2xl border-2 p-6 flex flex-col gap-3 ${
+            builtInPending.length > 0 ? "border-primary bg-tip" : "border-border bg-surface"
+          }`}
         >
           <h2 id="judul-impor" className="text-xl font-bold">
-            Ada modul atau kuis bawaan yang belum diimpor
+            {builtInPending.length > 0
+              ? "Ada modul atau kuis bawaan yang belum diimpor"
+              : "Modul dan kuis bawaan"}
           </h2>
           <p className="text-lg">
             {statuses.length === 0
               ? "Saat ini website masih menampilkan modul bawaan dari file. Impor ke database agar bisa diubah lewat Dapur Admin."
               : "Modul bawaan yang belum ada akan ditambahkan, dan kuis bawaan ditambahkan ke modul yang belum punya kuis. Modul yang sudah kamu ubah tidak ditimpa."}
           </p>
-          <p className="text-muted">Belum diimpor: {builtInPending.map((m) => m.title).join(", ")}.</p>
+          <p className="text-muted">
+            {builtInPending.length > 0
+              ? `Belum diimpor: ${builtInPending.map((m) => m.title).join(", ")}.`
+              : "Semua modul dan kuis bawaan sudah ada di database."}
+          </p>
           <ImportBuiltInButton />
         </section>
       )}
