@@ -272,6 +272,31 @@ create policy "Admin hapus gambar modul" on storage.objects
   for delete to authenticated
   using (bucket_id = 'modul' and (select public.is_admin()));
 
+-- =====================================================================
+-- IZIN AKSES TABEL
+-- Proyek Supabase baru tidak otomatis memberi izin ke tabel baru, jadi izinnya
+-- ditulis di sini. Izin ini hanya "pintu depan"; siapa boleh melihat/mengubah
+-- BARIS mana tetap diatur oleh aturan RLS (policy) di atas.
+--   anon          = pengunjung yang belum masuk
+--   authenticated = pengguna yang sudah masuk
+-- =====================================================================
+
+grant usage on schema public to anon, authenticated;
+
+-- Modul yang terbit bisa dibaca semua orang; hanya admin yang bisa mengubah (RLS).
+grant select on public.modules, public.module_steps to anon, authenticated;
+grant insert, update, delete on public.modules, public.module_steps to authenticated;
+
+-- Profil: baca milik sendiri (admin: semua). Hanya nama & pengaturan tampilan yang boleh diubah.
+grant select on public.profiles to authenticated;
+
+-- Progres belajar milik sendiri.
+grant select, insert on public.module_progress to authenticated;
+grant select, insert, update on public.step_progress to authenticated;
+
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.save_module(jsonb) to authenticated;
+
 -- Menjadikan seseorang admin (jalankan manual, ganti emailnya):
 -- update public.profiles set role = 'admin'
 -- where id = (select id from auth.users where email = 'admin@contoh.com');

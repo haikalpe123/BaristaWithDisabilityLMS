@@ -100,7 +100,7 @@ export function ProgressOverview() {
           </h2>
           <p className="text-lg">
             Daftar gratis untuk mendapat Kartu Stempel. Progresmu juga tidak hilang saat ganti HP.
-            Cukup nama panggilan dan email, tanpa kata sandi.
+            Cukup nama panggilan, email, dan kata sandi.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/daftar" className={btnPrimary}>

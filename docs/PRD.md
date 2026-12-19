@@ -147,13 +147,13 @@ Prioritas: **P0** wajib untuk rilis berikutnya, **P1** sebaiknya ada, **P2** nan
 | ID | Kebutuhan |
 |---|---|
 | AUTH-1 | Memakai **Supabase Auth**. |
-| AUTH-2 | Cara masuk utama: **kode 6 angka lewat email** (tanpa kata sandi). Ini memenuhi WCAG 3.3.8 karena pengguna tidak perlu menghafal kata sandi. Kolom kode menerima tempel (*paste*) dan isi otomatis (`autocomplete="one-time-code"`). |
-| AUTH-3 | Cara masuk alternatif (P1): email + kata sandi, dengan tombol "Tampilkan kata sandi" dan dukungan pengelola kata sandi (`autocomplete="current-password"`). |
+| AUTH-2 | Cara masuk utama: **email + kata sandi**, langsung masuk tanpa verifikasi email (pengaturan "Confirm email" di Supabase dimatikan). Memenuhi WCAG 3.3.8: kata sandi boleh ditempel, diisi pengelola kata sandi (`autocomplete="new-password"` / `"current-password"`), dan ada tombol **Tampilkan kata sandi**. Minimal 6 karakter. |
+| AUTH-3 | (P2) Masuk dengan kode 6 angka lewat email, sebagai pilihan tanpa kata sandi, dan fitur "lupa kata sandi" lewat email. Keduanya butuh pengiriman email (SMTP), jadi ditunda. Sementara itu, admin bisa mengatur ulang kata sandi peserta di dashboard Supabase. |
 | AUTH-4 | **Tanpa CAPTCHA berbentuk teka-teki gambar.** Jika perlu perlindungan bot, pakai pembatasan percobaan (*rate limit*) di Supabase atau CAPTCHA tak terlihat yang punya jalur alternatif. |
 | AUTH-5 | Formulir daftar hanya meminta: **nama panggilan** dan **email**. Data lain (tempat kerja, kebutuhan aksesibilitas) opsional dan bisa diisi nanti. |
 | AUTH-6 | Pendaftar baru otomatis mendapat peran `peserta`. Peran `admin` hanya bisa diberikan oleh admin lain atau lewat SQL oleh pemilik proyek. |
 | AUTH-7 | Pesan galat ditulis jelas dan diumumkan (`role="alert"`), contoh: "Kode salah. Cek lagi email kamu, atau minta kode baru." Fokus pindah ke pesan galat. |
-| AUTH-8 | Tidak ada batas waktu ketat di layar. Kode berlaku minimal 10 menit, dan tombol "Kirim ulang kode" selalu tersedia. |
+| AUTH-8 | Tidak ada batas waktu ketat di layar masuk/daftar. |
 | AUTH-9 | Sesi bertahan lama (pengguna tidak sering diminta masuk ulang) dan bisa keluar lewat menu **Akun Saya › Keluar**. |
 | AUTH-10 | Saat pertama kali masuk, progres yang tersimpan di perangkat (localStorage `ss-selesai`) **digabung** ke akun, dan pengguna diberi tahu: "Progres dari perangkat ini sudah kami simpan ke akunmu." |
 | AUTH-11 | Halaman admin dilindungi dua lapis: pengecekan di server (`proxy.ts` / pengecekan sesi di Server Component) **dan** aturan RLS di database. Menyembunyikan menu saja tidak cukup. |
@@ -222,7 +222,7 @@ Prioritas: **P0** wajib untuk rilis berikutnya, **P1** sebaiknya ada, **P2** nan
 /modul                  Papan menu: semua modul terbit
 /modul/[slug]           Kartu resep: langkah demi langkah
 /progres                Progres Saya: cangkir, daftar status, kartu stempel
-/masuk                  Masuk dengan kode email
+/masuk                  Masuk dengan email dan kata sandi
 /daftar                 Daftar (nama panggilan + email)
 /akun                   Akun Saya: profil, pengaturan tampilan, keluar
 /admin                  Dapur Admin: ringkasan            (admin saja)
@@ -263,8 +263,8 @@ Tombol **Tampilan** di ponsel berada di bagian atas halaman (header ringkas), da
 ### 8.2 Pendaftar baru
 
 1. Tekan **Masuk** → pilih **Belum punya akun? Daftar**.
-2. Isi nama panggilan dan email → **Kirim kode**.
-3. Buka email, salin kode 6 angka → tempel → **Masuk**.
+2. Isi nama panggilan dan email.
+3. Isi kata sandi (boleh ditampilkan untuk diperiksa) → **Daftar**. Langsung masuk, tanpa membuka email.
 4. Sambutan: "Halo, Rani! Progres dari perangkat ini sudah tersimpan." → diarahkan ke **Progres Saya**.
 
 ### 8.3 Peserta melanjutkan belajar
@@ -297,7 +297,7 @@ Standar: **WCAG 2.2 level AA** di semua halaman, termasuk Dapur Admin, di mode n
 | Gerakan | Hormati `prefers-reduced-motion`. Tidak ada kedipan > 3 kali per detik. Tidak ada putar otomatis. |
 | Zoom | Tata letak tetap utuh sampai zoom 200% dan lebar 320px tanpa gulir ke samping. |
 | Formulir | Label terlihat (bukan hanya *placeholder*), `autocomplete` yang tepat, galat dijelaskan dengan teks, data tidak diminta dua kali (WCAG 3.3.7). |
-| Login | Tanpa tes kognitif (WCAG 3.3.8): kode email bisa ditempel, kata sandi bisa diisi pengelola kata sandi. |
+| Login | Tanpa tes kognitif (WCAG 3.3.8): kata sandi bisa ditempel, ditampilkan, dan diisi pengelola kata sandi. |
 | Bahasa | `lang="id"`; kalimat pendek; istilah barista dijelaskan. |
 | Media | Video punya BISINDO dan teks; audio punya transkrip; gambar punya teks alternatif. |
 | Waktu | Tidak ada batas waktu di belajar maupun kuis. |
