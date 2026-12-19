@@ -144,6 +144,38 @@ progress.progress-cup::-moz-progress-bar {
   }
 }
 
+/* Cetak (sertifikat): hanya isi utama, warna terang agar hemat tinta. */
+@media print {
+  :root,
+  html[data-contrast="high"] {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --foreground: #2a1a10;
+    --muted: #5c4a3d;
+    --primary: #6b3410;
+    --border: #d9c7b8;
+  }
+  body > a,
+  header,
+  footer,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    padding: 0 !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .certificate {
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* Matikan animasi jika pengguna memintanya (pengaturan sistem atau tombol "Kurangi gerakan"). */
 @media (prefers-reduced-motion: reduce) {
   * {

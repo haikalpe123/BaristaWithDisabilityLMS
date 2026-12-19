@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ImportBuiltInButton } from "@/components/admin/ImportBuiltInButton";
 import { AdminLoading, NoAccess } from "@/components/admin/NoAccess";
-import { checkAdmin } from "@/lib/admin";
+import { modules as builtInModules } from "@/content/modules";
+import { checkStaff } from "@/lib/admin";
 import { daysAgoIso } from "@/lib/format";
 import { btnPrimary, btnSecondary } from "@/lib/styles";
 import { getServerSupabase } from "@/lib/supabase-server";
@@ -22,14 +23,15 @@ export default function AdminHome() {
 }
 
 async function Summary() {
-  const admin = await checkAdmin();
+  const admin = await checkStaff();
   if (!admin.ok) return <NoAccess reason={admin.reason} />;
   const supabase = (await getServerSupabase())!;
+  const isAdmin = admin.role === "admin";
 
   const weekAgo = daysAgoIso(7);
   const [participants, modules, recentSteps, recentDone] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "peserta"),
-    supabase.from("modules").select("status"),
+    supabase.from("modules").select("slug, status, module_quiz_questions(count)"),
     supabase.from("step_progress").select("user_id").gte("updated_at", weekAgo),
     supabase.from("module_progress").select("user_id").gte("completed_at", weekAgo),
   ]);
@@ -37,7 +39,7 @@ async function Summary() {
   if (modules.error) {
     return (
       <p role="alert" className="rounded-2xl border-2 border-danger bg-danger-bg p-6 text-lg font-bold text-danger">
-        Tabel modul belum ada di database. Jalankan ulang seluruh isi supabase/schema.sql di SQL
+        Struktur database belum terbaru. Jalankan ulang seluruh isi supabase/schema.sql di SQL
         Editor Supabase, lalu muat ulang halaman ini.
       </p>
     );
@@ -50,12 +52,23 @@ async function Summary() {
     [...(recentSteps.data ?? []), ...(recentDone.data ?? [])].map((r) => r.user_id as string),
   ).size;
 
+  // Modul bawaan yang belum ada di database, atau belum punya kuis bawaan.
+  const quizCount = new Map(
+    modules.data.map((m) => [
+      m.slug as string,
+      (m.module_quiz_questions as { count: number }[])[0]?.count ?? 0,
+    ]),
+  );
+  const builtInPending = builtInModules.filter(
+    (b) => !quizCount.has(b.slug) || (quizCount.get(b.slug) === 0 && (b.quiz?.length ?? 0) > 0),
+  );
+
   const stats = [
     { label: "Peserta terdaftar", value: participants.count ?? 0, icon: "👥" },
     { label: "Aktif minggu ini", value: activeThisWeek, icon: "🔥" },
     { label: "Modul terbit", value: published, icon: "📗" },
     { label: "Modul draf", value: drafts, icon: "📝" },
-  ];
+  ].slice(0, isAdmin ? 4 : 2); // Trainer tidak mengelola modul.
 
   return (
     <div className="flex flex-col gap-6">
@@ -73,30 +86,36 @@ async function Summary() {
         ))}
       </ul>
 
-      {statuses.length === 0 && (
+      {isAdmin && builtInPending.length > 0 && (
         <section
           aria-labelledby="judul-impor"
           className="rounded-2xl border-2 border-primary bg-tip p-6 flex flex-col gap-3"
         >
           <h2 id="judul-impor" className="text-xl font-bold">
-            Database belum berisi modul
+            Ada modul atau kuis bawaan yang belum diimpor
           </h2>
           <p className="text-lg">
-            Saat ini website masih menampilkan modul bawaan dari file. Impor modul bawaan ke
-            database agar bisa diubah lewat Dapur Admin.
+            {statuses.length === 0
+              ? "Saat ini website masih menampilkan modul bawaan dari file. Impor ke database agar bisa diubah lewat Dapur Admin."
+              : "Modul bawaan yang belum ada akan ditambahkan, dan kuis bawaan ditambahkan ke modul yang belum punya kuis. Modul yang sudah kamu ubah tidak ditimpa."}
           </p>
+          <p className="text-muted">Belum diimpor: {builtInPending.map((m) => m.title).join(", ")}.</p>
           <ImportBuiltInButton />
         </section>
       )}
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/admin/modul/baru" className={btnPrimary}>
-          <span aria-hidden="true">＋</span>Tambah modul
-        </Link>
-        <Link href="/admin/modul" className={btnSecondary}>
-          Kelola modul
-        </Link>
-        <Link href="/admin/peserta" className={btnSecondary}>
+        {isAdmin && (
+          <>
+            <Link href="/admin/modul/baru" className={btnPrimary}>
+              <span aria-hidden="true">＋</span>Tambah modul
+            </Link>
+            <Link href="/admin/modul" className={btnSecondary}>
+              Kelola modul
+            </Link>
+          </>
+        )}
+        <Link href="/admin/peserta" className={isAdmin ? btnSecondary : btnPrimary}>
           Lihat peserta
         </Link>
       </div>

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "../AuthProvider";
 
 const items = [
   { href: "/admin", label: "Ringkasan", icon: "📊" },
-  { href: "/admin/modul", label: "Modul", icon: "📝" },
+  { href: "/admin/modul", label: "Modul", icon: "📝", adminOnly: true },
   { href: "/admin/peserta", label: "Peserta", icon: "👥" },
 ];
 
@@ -24,10 +25,13 @@ function AdminNavWithPath() {
 }
 
 function AdminNavList({ pathname }: { pathname: string | null }) {
+  const { profile } = useAuth();
+  // Trainer tidak mengelola modul, jadi menu Modul disembunyikan.
+  const visible = items.filter((item) => !item.adminOnly || profile?.role !== "trainer");
   return (
     <nav aria-label="Menu Dapur Admin">
       <ul className="flex flex-wrap gap-2">
-        {items.map((item) => {
+        {visible.map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <li key={item.href}>

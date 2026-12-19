@@ -24,18 +24,22 @@ import { readabilityHints } from "@/lib/readability";
 import { btn, btnPrimary, btnSecondary, input as inputClass, label as labelClass } from "@/lib/styles";
 import { getSupabase } from "@/lib/supabase";
 import { StepViewer } from "../StepViewer";
+import { QuizEditor } from "./QuizEditor";
 
-type Part = 1 | 2 | 3;
+type Part = 1 | 2 | 3 | 4;
 const parts: { id: Part; label: string }[] = [
   { id: 1, label: "Info modul" },
   { id: 2, label: "Langkah-langkah" },
-  { id: 3, label: "Periksa & terbitkan" },
+  { id: 3, label: "Kuis (opsional)" },
+  { id: 4, label: "Periksa & terbitkan" },
 ];
 
 const MAX_PHOTO_MB = 5;
 
 function partOfField(field: string): Part {
-  return field.startsWith("modul-") ? 1 : 2;
+  if (field.startsWith("modul-")) return 1;
+  if (field.startsWith("kuis-")) return 3;
+  return 2;
 }
 
 /** Atribut aksesibilitas untuk kolom isian: hubungkan bantuan, saran, dan pesan galat. */
@@ -81,7 +85,7 @@ const textarea = `${inputClass} min-h-28 py-3`;
 
 /**
  * Formulir menulis modul, dibagi tiga bagian:
- * 1. Info modul, 2. Langkah-langkah, 3. Periksa & terbitkan.
+ * 1. Info modul, 2. Langkah-langkah, 3. Kuis (opsional), 4. Periksa & terbitkan.
  */
 export function ModuleEditor({
   initial,
@@ -192,7 +196,7 @@ export function ModuleEditor({
     focusLater(neighbour ? `langkah-${neighbour.key}-judul` : "tambah-langkah");
   }
 
-  async function uploadPhoto(key: string, file: File) {
+  async function uploadPhoto(key: string, file: File, onUrl?: (url: string) => void) {
     const supabase = getSupabase();
     if (!supabase) return;
     if (!file.type.startsWith("image/")) {
@@ -212,10 +216,11 @@ export function ModuleEditor({
       return;
     }
     const { data: url } = supabase.storage.from("modul").getPublicUrl(path);
-    updateStep(key, { imageUrl: url.publicUrl });
+    if (onUrl) onUrl(url.publicUrl);
+    else updateStep(key, { imageUrl: url.publicUrl });
     setUploading((u) => ({
       ...u,
-      [key]: "Foto sudah diunggah. Jangan lupa isi penjelasan gambarnya.",
+      [key]: "Foto sudah diunggah. Jangan lupa isi penjelasan fotonya.",
     }));
   }
 
@@ -335,7 +340,7 @@ export function ModuleEditor({
 
       {/* Bagian formulir: tiga tahap */}
       <nav aria-label="Bagian formulir">
-        <ol className="grid gap-2 sm:grid-cols-3">
+        <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {parts.map((p) => (
             <li key={p.id}>
               <button
@@ -541,6 +546,24 @@ export function ModuleEditor({
               ))}
             </div>
           </fieldset>
+
+          <div className="rounded-xl border-2 border-border p-4">
+            <label htmlFor="modul-wajib" className="flex cursor-pointer items-start gap-3 text-lg">
+              <input
+                id="modul-wajib"
+                type="checkbox"
+                checked={data.requiredForCertificate}
+                onChange={(e) => update({ requiredForCertificate: e.target.checked })}
+                className="mt-1 size-7 shrink-0 accent-(--primary)"
+                aria-describedby="modul-wajib-bantuan"
+              />
+              <span className="font-bold">Wajib untuk sertifikat</span>
+            </label>
+            <p id="modul-wajib-bantuan" className="mt-1 text-muted">
+              Peserta mendapat sertifikat setelah menyelesaikan semua modul wajib. Matikan untuk
+              modul tambahan atau latihan.
+            </p>
+          </div>
 
           <div className="flex flex-wrap justify-end gap-3">
             <button type="button" onClick={() => setPart(2)} className={btnPrimary}>
@@ -760,17 +783,44 @@ export function ModuleEditor({
               <span aria-hidden="true">← </span>Kembali ke info modul
             </button>
             <button type="button" onClick={() => setPart(3)} className={btnPrimary}>
+              Lanjut ke kuis<span aria-hidden="true"> →</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ---------- Bagian 3: Kuis (opsional) ---------- */}
+      {part === 3 && (
+        <section aria-labelledby="judul-bagian" className="flex flex-col gap-5">
+          <h2 ref={partHeadingRef} tabIndex={-1} id="judul-bagian" className="text-2xl font-bold">
+            3. Kuis (opsional)
+          </h2>
+          <QuizEditor
+            quiz={data.quiz}
+            onChange={(quiz) => update({ quiz })}
+            errorFor={errorFor}
+            announce={setAnnouncement}
+            focusLater={focusLater}
+            uploadPhoto={(key, file, onUrl) => void uploadPhoto(key, file, onUrl)}
+            uploadStatus={uploading}
+            clearStatus={(key, message) => setUploading((u) => ({ ...u, [key]: message }))}
+          />
+          <div className="flex flex-wrap justify-between gap-3">
+            <button type="button" onClick={() => setPart(2)} className={btnSecondary}>
+              <span aria-hidden="true">← </span>Kembali ke langkah-langkah
+            </button>
+            <button type="button" onClick={() => setPart(4)} className={btnPrimary}>
               Lanjut periksa<span aria-hidden="true"> →</span>
             </button>
           </div>
         </section>
       )}
 
-      {/* ---------- Bagian 3: Periksa & terbitkan ---------- */}
-      {part === 3 && (
+      {/* ---------- Bagian 4: Periksa & terbitkan ---------- */}
+      {part === 4 && (
         <section aria-labelledby="judul-bagian" className="flex flex-col gap-5">
           <h2 ref={partHeadingRef} tabIndex={-1} id="judul-bagian" className="text-2xl font-bold">
-            3. Periksa & terbitkan
+            4. Periksa & terbitkan
           </h2>
 
           <div className="rounded-2xl border-2 border-border bg-surface p-5 flex flex-col gap-2 text-lg">
@@ -825,7 +875,9 @@ export function ModuleEditor({
               </ul>
             )}
             <p>
-              Jumlah langkah: <strong>{data.steps.length}</strong>
+              Jumlah langkah: <strong>{data.steps.length}</strong> · Soal kuis:{" "}
+              <strong>{data.quiz.length}</strong> ·{" "}
+              {data.requiredForCertificate ? "Wajib untuk sertifikat" : "Tidak wajib untuk sertifikat"}
             </p>
           </div>
 
@@ -962,8 +1014,8 @@ export function ModuleEditor({
             </section>
           )}
 
-          <button type="button" onClick={() => setPart(2)} className={`${btnSecondary} self-start`}>
-            <span aria-hidden="true">← </span>Kembali ke langkah-langkah
+          <button type="button" onClick={() => setPart(3)} className={`${btnSecondary} self-start`}>
+            <span aria-hidden="true">← </span>Kembali ke kuis
           </button>
         </section>
       )}

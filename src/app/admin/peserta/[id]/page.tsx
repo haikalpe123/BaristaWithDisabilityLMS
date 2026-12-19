@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminLoading, NoAccess } from "@/components/admin/NoAccess";
-import { checkAdmin } from "@/lib/admin";
+import { RoleForm } from "@/components/admin/RoleForm";
+import { checkStaff } from "@/lib/admin";
+import { certificateStatus } from "@/lib/certificate";
 import { formatDate } from "@/lib/format";
 import { getPublishedModules } from "@/lib/modules";
 import type { Progress } from "@/lib/progress";
@@ -35,17 +37,18 @@ export default function ParticipantPage({ params }: PageProps<"/admin/peserta/[i
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function ParticipantDetail({ params }: { params: Promise<{ id: string }> }) {
-  const admin = await checkAdmin();
+  const admin = await checkStaff();
   if (!admin.ok) return <NoAccess reason={admin.reason} />;
   const { id } = await params;
   const supabase = (await getServerSupabase())!;
 
-  const [profile, done, steps, modules] = await Promise.all([
+  const [profile, done, steps, quiz, modules] = await Promise.all([
     UUID.test(id)
       ? supabase.from("profiles").select("full_name, role, created_at").eq("id", id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("module_progress").select("module_slug, completed_at").eq("user_id", id),
     supabase.from("step_progress").select("module_slug, last_step, updated_at").eq("user_id", id),
+    supabase.from("quiz_results").select("module_slug, score, total, updated_at").eq("user_id", id),
     getPublishedModules(),
   ]);
 
@@ -62,8 +65,12 @@ async function ParticipantDetail({ params }: { params: Promise<{ id: string }> }
     steps: Object.fromEntries(
       (steps.data ?? []).map((s) => [s.module_slug, { step: s.last_step, at: s.updated_at }]),
     ),
+    quiz: Object.fromEntries(
+      (quiz.data ?? []).map((q) => [q.module_slug, { score: q.score, total: q.total, at: q.updated_at }]),
+    ),
   };
   const doneCount = modules.filter((m) => m.slug in progress.completed).length;
+  const certificate = certificateStatus(progress, modules);
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,6 +78,14 @@ async function ParticipantDetail({ params }: { params: Promise<{ id: string }> }
         <h1 className="text-3xl font-bold">{profile.data.full_name}</h1>
         <p className="text-lg text-muted">
           Terdaftar {formatDate(profile.data.created_at)} · {doneCount} dari {modules.length} modul selesai
+        </p>
+        <p className="text-lg font-bold">
+          <span aria-hidden="true">🎓 </span>
+          {certificate.eligible
+            ? `Sudah berhak mendapat sertifikat (${formatDate(certificate.date)}).`
+            : certificate.required.length > 0
+              ? `Belum mendapat sertifikat: ${certificate.remaining.length} modul wajib lagi.`
+              : "Belum ada modul wajib untuk sertifikat."}
         </p>
       </header>
       <section aria-labelledby="judul-status-peserta">
@@ -109,12 +124,35 @@ async function ParticipantDetail({ params }: { params: Promise<{ id: string }> }
                     <span aria-hidden="true">{icon} </span>
                     {text}
                   </span>
+                  {progress.quiz[m.slug] && (
+                    <span className="text-muted">
+                      <span aria-hidden="true">📝 </span>Kuis: {progress.quiz[m.slug].score} dari{" "}
+                      {progress.quiz[m.slug].total} benar
+                    </span>
+                  )}
                 </span>
               </li>
             );
           })}
         </ul>
       </section>
+
+      {admin.role === "admin" && (
+        <section
+          aria-labelledby="judul-peran"
+          className="rounded-2xl border-2 border-border bg-surface p-5 flex flex-col gap-3"
+        >
+          <h2 id="judul-peran" className="text-2xl font-bold">
+            Peran
+          </h2>
+          <RoleForm
+            userId={id}
+            name={profile.data.full_name}
+            currentRole={profile.data.role}
+            isSelf={id === admin.userId}
+          />
+        </section>
+      )}
     </div>
   );
 }

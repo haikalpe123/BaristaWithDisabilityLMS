@@ -52,7 +52,8 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase. Jika kamu memperbarui dari versi lama, jalankan lagi seluruh file ini (aman dijalankan ulang).
 4. Agar peserta bisa langsung masuk tanpa verifikasi email, buka **Authentication › Sign In / Providers › Email**, matikan **Confirm email**, lalu klik **Save**.
 5. Untuk menjadikan seseorang admin: daftar dulu lewat website, lalu jalankan perintah `update` yang ada di bagian bawah `schema.sql` (ganti emailnya).
-6. Masuk dengan akun admin, buka **Dapur Admin** (`/admin`), lalu tekan **Impor modul bawaan**. Sejak itu modul dikelola lewat website: tambah, ubah, unggah foto, terbitkan, atau arsipkan.
+6. Jika kamu memperbarui dari versi lama, jalankan lagi seluruh `schema.sql` (aman dijalankan ulang), lalu buka Dapur Admin dan tekan **Impor modul bawaan** untuk menambahkan kuis bawaan.
+7. Masuk dengan akun admin, buka **Dapur Admin** (`/admin`), lalu tekan **Impor modul bawaan**. Sejak itu modul dikelola lewat website: tambah, ubah, unggah foto, terbitkan, atau arsipkan.
 
 > Saat ini belum ada fitur "lupa kata sandi" lewat email. Jika peserta lupa, admin bisa mengatur ulang kata sandinya di dashboard Supabase (**Authentication › Users**).
 
@@ -64,10 +65,11 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 - [x] Halaman progres kreatif: cangkir yang terisi, kartu stempel, tombol "Lanjutkan"
 - [x] Pengaturan suara pelan dan kurangi gerakan, ikut tersimpan di akun
 - [x] Dapur Admin: tambah dan ubah modul, unggah foto, lihat progres peserta
-- [ ] Kuis bergambar
+- [x] Kuis bergambar di akhir modul
 - [ ] Video BISINDO untuk setiap langkah
 - [ ] Bisa dipakai offline (PWA)
-- [ ] Sertifikat penyelesaian
+- [x] Sertifikat penyelesaian yang bisa dicetak atau disimpan PDF
+- [x] Peran trainer, ubah peran, dan unduh progres peserta (CSV)
 
 ## Berkontribusi
 

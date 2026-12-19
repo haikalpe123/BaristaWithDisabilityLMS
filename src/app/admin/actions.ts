@@ -38,6 +38,18 @@ function toPayload(input: ModuleInput) {
     emoji: input.emoji.trim(),
     durationMinutes: input.durationMinutes,
     level: input.level,
+    requiredForCertificate: input.requiredForCertificate,
+    quiz: input.quiz.map((q) => ({
+      question: q.question.trim(),
+      explanation: q.explanation.trim(),
+      options: q.options.map((o) => ({
+        label: o.label.trim(),
+        emoji: o.emoji.trim(),
+        imageUrl: o.imageUrl.trim(),
+        imageAlt: o.imageAlt.trim(),
+        correct: o.correct,
+      })),
+    })),
     steps: input.steps.map((s) => ({
       title: s.title.trim(),
       text: s.text.trim(),
@@ -99,6 +111,26 @@ export async function setModuleStatusAction(
   return { ok: true, message: messages[status] };
 }
 
+/** Ubah peran pengguna lain (peserta, trainer, admin). Hanya admin. */
+export async function setUserRoleAction(
+  userId: string,
+  role: "peserta" | "trainer" | "admin",
+): Promise<ActionResult> {
+  const supabase = await adminClient();
+  if (!supabase) return { ok: false, message: "Hanya admin yang boleh mengubah peran." };
+  const { error } = await supabase.rpc("set_user_role", { target: userId, new_role: role });
+  if (error) {
+    return {
+      ok: false,
+      message: error.message.includes("sendiri")
+        ? "Kamu tidak bisa mengubah peranmu sendiri. Minta admin lain."
+        : "Peran belum bisa diubah. Coba lagi.",
+    };
+  }
+  const names = { peserta: "Peserta", trainer: "Trainer", admin: "Admin" };
+  return { ok: true, message: `Peran sudah diubah menjadi ${names[role]}.` };
+}
+
 /** Hapus modul permanen (setelah konfirmasi dua langkah di formulir). */
 export async function deleteModuleAction(id: string): Promise<ActionResult> {
   const supabase = await adminClient();
@@ -114,13 +146,33 @@ export async function importBuiltInModulesAction(): Promise<ActionResult> {
   const supabase = await adminClient();
   if (!supabase) return { ok: false, message: "Hanya admin yang boleh mengimpor modul." };
 
-  const { data: existing, error: listError } = await supabase.from("modules").select("slug");
-  if (listError) return { ok: false, message: "Tabel modul belum ada. Jalankan ulang supabase/schema.sql." };
-  const taken = new Set(existing.map((r) => r.slug as string));
+  const { data: existing, error: listError } = await supabase
+    .from("modules")
+    .select("id, slug, module_quiz_questions(count)");
+  if (listError) return { ok: false, message: "Struktur database belum terbaru. Jalankan ulang supabase/schema.sql." };
+  const bySlug = new Map(existing.map((r) => [r.slug as string, r]));
 
   let imported = 0;
+  let quizzesAdded = 0;
   for (const [index, mod] of builtInModules.entries()) {
-    if (taken.has(mod.slug)) continue;
+    const found = bySlug.get(mod.slug);
+    if (found) {
+      // Modul sudah ada: hanya tambahkan kuis bawaan jika modul itu belum punya kuis.
+      const count = (found.module_quiz_questions as { count: number }[])[0]?.count ?? 0;
+      if (count > 0 || !mod.quiz?.length) continue;
+      const { error } = await supabase.from("module_quiz_questions").insert(
+        mod.quiz.map((q, position) => ({
+          module_id: found.id,
+          position,
+          question: q.question,
+          options: q.options,
+          explanation: q.explanation ?? null,
+        })),
+      );
+      if (error) return { ok: false, message: `Gagal menambah kuis "${mod.title}": ${friendly(error)}` };
+      quizzesAdded++;
+      continue;
+    }
     const payload = { ...toPayload(moduleToInput(mod)), sortOrder: index + 1 };
     const { data: id, error } = await supabase.rpc("save_module", { payload });
     if (error) return { ok: false, message: `Gagal mengimpor "${mod.title}": ${friendly(error)}` };
@@ -132,11 +184,12 @@ export async function importBuiltInModulesAction(): Promise<ActionResult> {
     imported++;
   }
   updateTag(MODULES_TAG);
+  const parts = [
+    imported > 0 && `${imported} modul bawaan diimpor dan diterbitkan`,
+    quizzesAdded > 0 && `kuis bawaan ditambahkan ke ${quizzesAdded} modul`,
+  ].filter(Boolean);
   return {
     ok: true,
-    message:
-      imported === 0
-        ? "Semua modul bawaan sudah ada di database."
-        : `${imported} modul bawaan sudah diimpor dan diterbitkan.`,
+    message: parts.length === 0 ? "Semua modul dan kuis bawaan sudah ada di database." : `${parts.join(", dan ")}.`,
   };
 }
