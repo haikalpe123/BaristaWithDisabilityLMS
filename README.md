@@ -50,21 +50,16 @@ Tanpa Supabase, aplikasi tetap berjalan: semua materi terbuka dan progres tersim
 1. Buat proyek gratis di [supabase.com](https://supabase.com).
 2. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan *publishable key* dari dashboard Supabase.
 3. Jalankan isi [`supabase/schema.sql`](supabase/schema.sql) di menu **SQL Editor** Supabase. Jika kamu memperbarui dari versi lama, jalankan lagi seluruh file ini (aman dijalankan ulang).
-4. Agar email berisi **kode angka** (bukan tautan), buka **Authentication › Emails › Magic Link** dan pastikan isinya memuat `{{ .Token }}`. Contoh:
-   ```html
-   <h2>Kode masuk SeduhSetara</h2>
-   <p>Ketik kode ini di aplikasi: <strong>{{ .Token }}</strong></p>
-   ```
-   Lakukan hal yang sama untuk templat **Confirm signup**.
+4. Agar peserta bisa langsung masuk tanpa verifikasi email, buka **Authentication › Sign In / Providers › Email**, matikan **Confirm email**, lalu klik **Save**.
 5. Untuk menjadikan seseorang admin: daftar dulu lewat website, lalu jalankan perintah `update` yang ada di bagian bawah `schema.sql` (ganti emailnya).
 6. Masuk dengan akun admin, buka **Dapur Admin** (`/admin`), lalu tekan **Impor modul bawaan**. Sejak itu modul dikelola lewat website: tambah, ubah, unggah foto, terbitkan, atau arsipkan.
 
-> Paket email bawaan Supabase hanya mengirim beberapa email per jam. Untuk dipakai banyak peserta, sambungkan SMTP sendiri di **Authentication › Emails › SMTP Settings**.
+> Saat ini belum ada fitur "lupa kata sandi" lewat email. Jika peserta lupa, admin bisa mengatur ulang kata sandinya di dashboard Supabase (**Authentication › Users**).
 
 ### Peta jalan
 
 - [x] Navigasi bar (atas di layar lebar, bawah di ponsel)
-- [x] Masuk/daftar dengan kode dari email, tanpa kata sandi (Supabase Auth)
+- [x] Masuk/daftar dengan email dan kata sandi, tanpa verifikasi email (Supabase Auth)
 - [x] Progres peserta tersimpan di akun dan digabung dengan progres di perangkat
 - [x] Halaman progres kreatif: cangkir yang terisi, kartu stempel, tombol "Lanjutkan"
 - [x] Pengaturan suara pelan dan kurangi gerakan, ikut tersimpan di akun

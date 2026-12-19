@@ -11,7 +11,7 @@ export default function SignUpPage() {
           <span aria-hidden="true">🌱 </span>Daftar gratis
         </h1>
         <p className="text-lg text-muted mt-2">
-          Cukup nama panggilan dan email. Dengan akun, progres belajarmu tidak hilang saat ganti HP.
+          Cukup nama panggilan, email, dan kata sandi. Dengan akun, progres belajarmu tidak hilang saat ganti HP.
         </p>
       </header>
       <LoginForm mode="daftar" />
